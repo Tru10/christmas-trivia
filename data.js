@@ -1,6 +1,6 @@
 // Questions
 window.R=[
-{name:`Round One`,vals:[100,200,300],time:20,cats:[
+{name:`Round One`,vals:[100,200,300],time:30,cats:[
  {t:`O Little Town`,s:`The Nativity`,q:[
   {q:`Only two Gospels tell the story of Jesus' birth. Which two?`,o:[`Matthew and Mark`,`Luke and John`,`Matthew and Luke`,`Mark and Luke`],a:2,n:`Mark opens with John the Baptist, and John opens "in the beginning," before creation. Only Matthew and Luke tell the birth story.`},
   {q:`Whose decree sent Joseph and Mary to Bethlehem?`,o:[`Caesar Augustus`,`Herod the Great`,`Quirinius`,`Pontius Pilate`],a:0,n:`Luke 2:1. Quirinius is the trap: Luke 2:2 says he was governor of Syria at the time, but the decree came from Caesar.`},
@@ -22,7 +22,7 @@ window.R=[
   {q:`Which singer released "Christmas Tree Farm" (2019), about the farm where she grew up?`,o:[`Kelly Clarkson`,`Ariana Grande`,`Sabrina Carpenter`,`Taylor Swift`],a:3,n:`Swift's family had a Christmas tree farm in Pennsylvania.`,k:`o`},
   {q:`How old was Brenda Lee when she recorded "Rockin' Around the Christmas Tree"?`,o:[`13`,`17`,`22`,`29`],a:0,n:`She recorded it in 1958. It didn't become a hit until 1960.`}]}
 ]},
-{name:`Round Two`,vals:[200,400,600],time:25,cats:[
+{name:`Round Two`,vals:[200,400,600],time:30,cats:[
  {t:`Deep Cuts`,s:`The Nativity`,q:[
   {q:`Mary's song of praise in Luke 1 is traditionally called…`,o:[`The Benedictus`,`The Nunc Dimittis`,`The Magnificat`,`The Gloria`],a:2,n:`Each name comes from the song's first Latin words. The Benedictus is Zechariah's song, the Nunc Dimittis is Simeon's, and the Gloria is the angels'.`},
   {q:`At the temple, Mary and Joseph brought the offering the Law allowed for families who couldn't afford a lamb. What was it?`,o:[`A young goat`,`A pair of turtledoves or two pigeons`,`A tenth of their grain`,`A silver shekel`],a:1,n:`Luke 2:24 and Leviticus 12:8. The Son of God was born into a poor family.`},

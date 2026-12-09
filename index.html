@@ -119,8 +119,8 @@ function drawQ(q,me){show('q','stand');
     b.addEventListener('click',()=>{mine=i;send('ans',{id:q.id,c:i});[...$('opts').children].forEach((x,j)=>x.classList.toggle('sel',j===i));
       $('qHint').textContent=`Locked in ${'ABCD'[i]}. Tap another to change it. Faster answers earn more points.`});return b}));
   clearInterval(tick);
-  if(isLive){total=q.total;deadline=Date.now()+q.endsIn;$('clock').classList.remove('hide');
-    tick=setInterval(()=>{const l=Math.max(0,deadline-Date.now());$('secs').textContent=Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/total})`;if(!l)clearInterval(tick)},100);
+  if(isLive){total=q.total;deadline=Date.now()+q.endsIn;const frz=Date.now()+(q.pausedFor||0);$('clock').classList.remove('hide');
+    tick=setInterval(()=>{const n=Date.now(),l=Math.max(0,deadline-Math.max(n,frz));$('secs').textContent=(n<frz?'⏸ ':'')+Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/total})`;if(!l)clearInterval(tick)},100);
     $('qHint').textContent=mine==null?'Tap your answer. Faster answers earn more points!':`Locked in ${'ABCD'[mine]}. Tap another to change it.`}
   else{$('clock').classList.add('hide');$('qHint').textContent=done?'':'Get ready… the timer starts soon.'}
   const r=$('result');r.classList.toggle('hide',!done);
