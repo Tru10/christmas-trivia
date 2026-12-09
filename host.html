@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -73,6 +73,7 @@
 </head>
 <body>
 
+<button class="ghost" id="soundBtn" style="position:fixed;top:10px;right:360px;z-index:6;min-height:36px;padding:4px 14px;font-size:15px;background:#0f2e23"></button>
 <button class="ghost hide" id="pauseBtn" style="position:fixed;top:10px;right:200px;z-index:6;min-height:36px;padding:4px 14px;font-size:15px;background:#0f2e23">⏸ Pause game</button>
 <div id="pauseOv" class="hide" style="position:fixed;inset:0;z-index:5;background:#06140ecc;display:grid;place-items:center;text-align:center"><div><h1 style="font-size:clamp(60px,10vw,150px)">Paused</h1><p class="sub" style="font-size:22px">Timers are frozen on the TV and every phone.</p><button class="btn" id="resumeBtn" style="font-size:24px;padding:14px 34px">▶ Resume</button></div></div>
 <button class="ghost" id="killBtn" style="position:fixed;top:10px;right:10px;z-index:5;min-height:36px;padding:4px 14px;font-size:15px;opacity:.55;background:#0f2e23">Quit to main screen</button>
@@ -112,10 +113,11 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=12"></script>
-<script src="qrcode.js?v=12"></script>
-<script src="cfg.js?v=12"></script>
-<script src="data.js?v=12"></script>
+<script src="supabase.js?v=13"></script>
+<script src="qrcode.js?v=13"></script>
+<script src="cfg.js?v=13"></script>
+<script src="data.js?v=13"></script>
+<script src="audio.js?v=13"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -152,7 +154,7 @@ function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
   if(S.teams[pid])S.teams[pid].name=name;else{S.teams[pid]={name,score:0};S.order.push(pid)}
   save();refresh();push()}
 function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
-  const left=remain();if(left<=0)return;Q.ans[pid]={c,left};drawAns();
+  const left=remain();if(left<=0)return;if(!Q.ans[pid])AU.sfx('blip');Q.ans[pid]={c,left};drawAns();
   if(S.order.every(p=>Q.ans[p])&&remain()>5000){if(Q.hard)Q.frozen=5000;else Q.endsAt=Math.max(Date.now(),Q.pausedUntil||0)+5000}push()}
 function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
 
@@ -176,18 +178,19 @@ function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='q
   $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
   $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
   $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';$('bar').style.background='var(--gold)';
-  drawAns();show('qv');go()}
+  drawAns();show('qv');AU.sfx('start');go()}
 const remain=()=>Q.hard?Q.frozen:Math.max(0,Q.endsAt-Math.max(Date.now(),Q.pausedUntil||0));
 let paused=false;
 function setPause(on){if(on===paused)return;paused=on;
   if(Q&&Q.status==='live'){if(on){Q.frozen=remain();Q.hard=true}else{Q.hard=false;Q.endsAt=Date.now()+Q.frozen;Q.pausedUntil=0}}
+  if(on)AU.music(false);else if(Q&&Q.status==='live')AU.music(true);
   $('pauseOv').classList.toggle('hide',!on);$('pauseBtn').textContent=on?'▶ Resume':'⏸ Pause game';push()}
 function pause5(){if(!Q||Q.status!=='live'||Q.hard)return;const n=Date.now();Q.pausedUntil=Math.max(n,Q.pausedUntil||0)+5000;Q.endsAt+=5000;push()}
 function go(){if(!Q||Q.status!=='ready')return;Q.status='live';Q.endsAt=Date.now()+Q.total;Q.pausedUntil=0;clearInterval(tick);
-  tick=setInterval(()=>{const l=remain(),pz=Q.hard||Q.pausedUntil>Date.now();$('secs').textContent=pz?`⏸ ${Math.ceil(l/1000)}`:Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/Q.total})`;$('bar').style.background=l<5000?'var(--red)':'var(--gold)';if(!l)finish()},100);
-  ctrl([['btn','Pause 5 sec',pause5],['ghost','End early',finish]]);push()}
+  tick=setInterval(()=>{const l=remain(),pz=Q.hard||Q.pausedUntil>Date.now();$('secs').textContent=pz?`⏸ ${Math.ceil(l/1000)}`:Math.ceil(l/1000);{const sc=Math.ceil(l/1000);if(!pz&&sc<=5&&sc>0&&sc!==Q.lt){Q.lt=sc;AU.sfx('tick')}}$('bar').style.transform=`scaleX(${l/Q.total})`;$('bar').style.background=l<5000?'var(--red)':'var(--gold)';if(!l)finish()},100);
+  ctrl([['btn','Pause 5 sec',pause5],['ghost','End early',finish]]);if(!paused)setTimeout(()=>{if(Q&&Q.status==='live'&&!paused)AU.music(true)},700);push()}
 function drawAns(){$('ans').innerHTML=`<b style="color:var(--mute)">${Object.keys(Q.ans).length} of ${S.order.length} answered</b>`+teams().map(t=>`<span class="${Q.ans[t.pid]?'in':''}">${esc(t.name)}</span>`).join('')}
-function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);Q.status='done';Q.prev={};
+function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);AU.music(false);AU.sfx('reveal');Q.status='done';Q.prev={};
   for(const t of teams()){Q.prev[t.pid]=t.score;const a=Q.ans[t.pid];let pts;
     if(Q.final){const w=S.wager[t.pid]||0;pts=a&&a.c===Q.q.a?w:-w}
     else if(!a)pts=null;else if(a.c!==Q.q.a)pts=0;else pts=Math.round(Q.val*(.5+.5*a.left/Q.total)/10)*10;
@@ -215,7 +218,7 @@ function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager
   const q=Q;Q=null;
   if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();
   if(newRound){const k=S.idx/PER,Rn=ROUNDS[k],mult=['','Double','Triple'][k];
-    animT.push(setTimeout(()=>{$('rAnn').innerHTML=`<div class="ann"><p class="k">Get ready… the stakes are going up</p><h2>Round ${k+1}</h2><div class="stats"><div><b>${Rn.pts}</b><span>points per question</span></div><div><b>${Rn.time}s</b><span>to answer (was ${ROUNDS[k-1].time}s)</span></div></div><p class="tag">${mult} the points. Less time to think!</p></div>`;
+    animT.push(setTimeout(()=>{AU.sfx('fanfare');$('rAnn').innerHTML=`<div class="ann"><p class="k">Get ready… the stakes are going up</p><h2>Round ${k+1}</h2><div class="stats"><div><b>${Rn.pts}</b><span>points per question</span></div><div><b>${Rn.time}s</b><span>to answer (was ${ROUNDS[k-1].time}s)</span></div></div><p class="tag">${mult} the points. Less time to think!</p></div>`;
       auto('#sCtrl .btn',20,`Start Round ${k+1}`,openNext,1)},3600))}
   push()}
 const row=p=>$('lb').querySelector(`[data-p="${CSS.escape(p)}"]`);
@@ -231,15 +234,17 @@ function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').clas
   $('lb').innerHTML=rowsHTML(before,t=>prev[t.pid]??0);const rs=[...$('lb').querySelectorAll('.r')];
   rs.forEach(e=>e.style.transition='none');place(before.map(t=>t.pid));void $('lb').offsetHeight;rs.forEach(e=>e.style.transition='');
   animT.push(setTimeout(()=>ts.forEach(t=>{const el=row(t.pid);if(!el)return;const p=res[t.pid],d=el.querySelector('.d');
-    d.textContent=p==null?'no answer':p>0?`+${p}`:p<0?`${p}`:'+0';d.classList.toggle('neg',p<0);d.classList.add('on');countUp(el.querySelector('.sc'),prev[t.pid]??0,t.score)}),900));
-  animT.push(setTimeout(()=>place(ranked().map(t=>t.pid)),2300))}
+    if(t===ts[0])AU.sfx('count');d.textContent=p==null?'no answer':p>0?`+${p}`:p<0?`${p}`:'+0';d.classList.toggle('neg',p<0);d.classList.add('on');countUp(el.querySelector('.sc'),prev[t.pid]??0,t.score)}),900));
+  animT.push(setTimeout(()=>{place(ranked().map(t=>t.pid));AU.sfx('whoosh')},2300));if(sMode==='end')animT.push(setTimeout(()=>AU.sfx('fanfare'),3400))}
 
 /* ---------- events ---------- */
 function resume(){S.phase==='lobby'?openNext():S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
 $('startBtn').addEventListener('click',resume);
+const sndLbl=()=>$('soundBtn').textContent=AU.on?'🔊 Sound on':'🔇 Sound off';sndLbl();$('soundBtn').addEventListener('click',()=>{AU.toggle();sndLbl();if(AU.on&&Q&&Q.status==='live'&&!paused)AU.music(true)});
+document.addEventListener('pointerdown',()=>AU.init(),true);
 $('pauseBtn').addEventListener('click',()=>setPause(!paused));$('resumeBtn').addEventListener('click',()=>setPause(false));
 $('killBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again: end game and reset scores';b.style.opacity=1;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Quit to main screen';b.style.opacity=''}},4000);return}
-  setPause(false);clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
+  setPause(false);AU.music(false);clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
 $('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){if(ch&&live)ch.send({type:'broadcast',event:'ended',payload:{}});S=fresh();S.idx=0;save();lobby();setTimeout(()=>{connect();lobby()},600);e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
 $('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
 $('lb').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();staticStand();push()});
