@@ -62,6 +62,7 @@
 </head>
 <body>
 
+<button class="ghost" id="killBtn" style="position:fixed;top:10px;right:10px;z-index:5;min-height:36px;padding:4px 14px;font-size:15px;opacity:.55;background:#0f2e23">Quit to main screen</button>
 <section id="lobby" class="view"><div class="wrap">
   <div>
     <h1>Christmas Trivia Night</h1>
@@ -110,7 +111,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let Q=null,ch=null,live=false,tick=null;
 const teams=()=>S.order.map(p=>({pid:p,...S.teams[p]}));
 const ranked=()=>teams().sort((a,b)=>b.score-a.score);
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id))}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id));$('killBtn').classList.toggle('hide',id==='lobby');$('killBtn').textContent='Quit to main screen';delete $('killBtn').dataset.sure}
 
 /* ---------- realtime ---------- */
 function connect(){if(ch)ch.unsubscribe();ch=chan(S.code);
@@ -205,6 +206,8 @@ function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').clas
 /* ---------- events ---------- */
 function resume(){S.phase==='lobby'?openNext():S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
 $('startBtn').addEventListener('click',resume);
+$('killBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again: end game and reset scores';b.style.opacity=1;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Quit to main screen';b.style.opacity=''}},4000);return}
+  clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
 $('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){S=fresh();S.idx=0;save();connect();lobby();e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
 $('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
 $('lb').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();staticStand();push()});
