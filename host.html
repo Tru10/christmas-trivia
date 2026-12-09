@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -97,10 +97,10 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=7"></script>
-<script src="qrcode.js?v=7"></script>
-<script src="cfg.js?v=7"></script>
-<script src="data.js?v=7"></script>
+<script src="supabase.js?v=10"></script>
+<script src="qrcode.js?v=10"></script>
+<script src="cfg.js?v=10"></script>
+<script src="data.js?v=10"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -111,7 +111,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let Q=null,ch=null,live=false,tick=null;
 const teams=()=>S.order.map(p=>({pid:p,...S.teams[p]}));
 const ranked=()=>teams().sort((a,b)=>b.score-a.score);
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id));$('killBtn').classList.toggle('hide',id==='lobby');$('killBtn').textContent='Quit to main screen';delete $('killBtn').dataset.sure}
+let autoI=null;function stopAuto(){clearInterval(autoI);autoI=null}
+function auto(sel,secs,label,fn){stopAuto();const b=document.querySelector(sel);if(!b)return;let n=secs;const upd=()=>b.textContent=`${label} (${n}s)`;upd();
+  const hold=document.createElement('button');hold.className='ghost';hold.textContent='Hold';hold.addEventListener('click',()=>{stopAuto();b.textContent=label;hold.remove()});b.after(hold);
+  autoI=setInterval(()=>{n--;if(n<=0){stopAuto();fn()}else upd()},1000)}
+function show(id){stopAuto();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id));$('killBtn').classList.toggle('hide',id==='lobby');$('killBtn').textContent='Quit to main screen';delete $('killBtn').dataset.sure}
 
 /* ---------- realtime ---------- */
 function connect(){if(ch)ch.unsubscribe();ch=chan(S.code);
@@ -133,12 +137,13 @@ function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
   save();refresh();push()}
 function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
   const left=remain();if(left<=0)return;Q.ans[pid]={c,left};drawAns();
-  if(S.order.every(p=>Q.ans[p]))finish();else push()}
+  if(S.order.every(p=>Q.ans[p])&&remain()>5000)Q.endsAt=Math.max(Date.now(),Q.pausedUntil||0)+5000;push()}
 function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
 
 /* ---------- lobby ---------- */
 const SEQ=[];R.forEach((rd,r)=>{for(let qi=0;qi<3;qi++)rd.cats.forEach((c,ci)=>SEQ.push({r,ci,qi}))});
 if(S.idx==null)S.idx=0;
+const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=10;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
   const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true});
@@ -148,8 +153,8 @@ function drawLobby(){$('lobbyTeams').innerHTML=teams().map(t=>`<span class="chip
 function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMode==='wager')staticStand();else if(S.view==='q'&&Q)drawAns()}
 
 /* ---------- question ---------- */
-function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const rd=R[it.r],c=rd.cats[it.ci];
-  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`Question ${S.idx+1} of ${SEQ.length}`,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
+function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const c=R[it.r].cats[it.ci],rr=Math.floor(S.idx/PER);
+  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`Round ${rr+1}, Question ${S.idx%PER+1}`,q:c.q[it.qi],val:ROUNDS[rr].pts,total:ROUNDS[rr].time*1000,final:false})}
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
   $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
@@ -173,19 +178,19 @@ function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);Q.status='
   $('liveBox').classList.add('hide');$('doneBox').classList.remove('hide');$('qNote').textContent=Q.q.n;
   $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
     return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
-  ctrl([['btn',Q.final?'Show final scores':'Show scores',()=>standings(Q.final?'end':'after')]]);push()}
+  const fin=Q.final,lab=fin?'Show final scores':'Show scores',nx=()=>standings(fin?'end':'after');ctrl([['btn',lab,nx]]);auto('#ctrl .btn',6,lab,nx);push()}
 function ctrl(list){$('ctrl').replaceChildren(...list.map(([c,t,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.addEventListener('click',f);return b}))}
 
 /* ---------- standings ---------- */
 let sMode='after',animT=[];
 function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager':mode==='end'?'end':'board';save();
-  const nx=SEQ[S.idx],newRound=mode==='after'&&nx&&S.idx>0&&nx.r!==SEQ[S.idx-1].r;
-  $('sKicker').textContent=mode==='wager'?'Final Wager':mode==='end'?'Final scores':newRound?`End of ${R[SEQ[S.idx-1].r].name}`:`After question ${S.idx} of ${SEQ.length}`;
+  const nx=SEQ[S.idx],newRound=mode==='after'&&nx&&S.idx>0&&S.idx%PER===0;
+  $('sKicker').textContent=mode==='wager'?'Final Wager':mode==='end'?'Final scores':S.idx%PER===0&&S.idx>0?`End of Round ${S.idx/PER}`:`After Round ${Math.floor((S.idx-1)/PER)+1}, Question ${(S.idx-1)%PER+1}`;
   $('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':'Scores';
-  const b=mode==='after'?[['btn',nx?(newRound?`Start ${R[nx.r].name} (points double)`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
+  const b=mode==='after'?[['btn',nx?(newRound?`Start Round ${S.idx/PER+1} (${ROUNDS[S.idx/PER].pts} points each)`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
     :mode==='wager'?[['btn','Show the final question',startFinal]]:[['ghost','Join screen',lobby]];
   $('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
-  show('standv');const q=Q;Q=null;
+  show('standv');if(mode==='after'&&nx&&!newRound)auto('#sCtrl .btn',10,'Next question',openNext);const q=Q;Q=null;
   if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();push()}
 const row=p=>$('lb').querySelector(`[data-p="${CSS.escape(p)}"]`);
 function rowsHTML(list,sc){return list.map(t=>`<div class="r" data-p="${esc(t.pid)}"><i></i><span class="n">${esc(t.name)}</span><span class="d"></span><span class="sc">${sc(t)}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100" aria-label="Take 100">−</button><button data-adj="${esc(t.pid)}" data-d="100" aria-label="Give 100">+</button></span></div>`).join('')}

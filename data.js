@@ -14,12 +14,12 @@ window.R=[
   {q:`"O Come, All Ye Faithful" began as a Latin hymn called…`,o:[`Veni, Veni, Emmanuel`,`Adeste Fideles`,`Te Deum`,`Gloria Patri`],a:1,n:`"Veni, Veni, Emmanuel" is a different carol: "O Come, O Come, Emmanuel."`},
   {q:`For decades, "Away in a Manger" was credited to the wrong person. Who got the credit?`,o:[`John Calvin`,`Charles Wesley`,`Martin Luther`,`John Bunyan`],a:2,n:`It was printed as "Luther's Cradle Hymn," but it's actually American, from the 1880s. Luther never wrote it.`}]},
  {t:`Now Playing`,s:`Christmas Movies`,q:[
-  {q:`Who voices the Grinch in the 2018 animated film The Grinch?`,o:[`Jim Carrey`,`Steve Carell`,`Benedict Cumberbatch`,`Jack Black`],a:2,n:`Jim Carrey played him in the live-action movie from 2000.`,k:`o`},
+  {q:`In the 1964 special Rudolph the Red-Nosed Reindeer, what does Hermey the elf want to be?`,o:[`A baker`,`A reindeer trainer`,`A dentist`,`A tailor`],a:2,n:`He'd rather fix teeth than make toys. That pays off when he pulls the Abominable Snow Monster's teeth.`,k:`y`},
   {q:`In Elf, which of these is NOT one of the four main elf food groups?`,o:[`Candy corn`,`Gingerbread`,`Candy canes`,`Candy`],a:1,n:`The four are candy, candy canes, candy corn and syrup.`,k:`o`},
   {q:`In It's a Wonderful Life, how much money does Uncle Billy lose?`,o:[`$800`,`$18,000`,`$8,000`,`$80,000`],a:2,n:`He absent-mindedly hands it to Mr. Potter folded inside a newspaper, and Potter keeps it.`,k:`y`}]},
  {t:`On the Radio`,s:`Christmas Songs`,q:[
   {q:`Who first recorded "White Christmas"?`,o:[`Bing Crosby`,`Frank Sinatra`,`Nat King Cole`,`Dean Martin`],a:0,n:`Irving Berlin wrote it, and Crosby introduced it in the movie Holiday Inn (1942). It's one of the best-selling singles of all time.`,k:`y`},
-  {q:`Which singer released "Christmas Tree Farm" (2019), about the farm where she grew up?`,o:[`Kelly Clarkson`,`Ariana Grande`,`Sabrina Carpenter`,`Taylor Swift`],a:3,n:`Swift's family had a Christmas tree farm in Pennsylvania.`,k:`o`},
+  {q:`In 1965, which Christmas song became the first song ever played in space?`,o:[`Silent Night`,`White Christmas`,`Jingle Bells`,`Deck the Halls`],a:2,n:`The Gemini 6 astronauts played it on a harmonica and a handful of sleigh bells they had smuggled aboard.`},
   {q:`How old was Brenda Lee when she recorded "Rockin' Around the Christmas Tree"?`,o:[`13`,`17`,`22`,`29`],a:0,n:`She recorded it in 1958. It didn't become a hit until 1960.`}]}
 ]},
 {name:`Round Two`,vals:[200,400,600],time:30,cats:[
@@ -37,7 +37,7 @@ window.R=[
   {q:`In 1659, Puritan Massachusetts passed a law about Christmas. What did it do?`,o:[`Fined anyone caught celebrating it`,`Made it a day of fasting`,`Moved it to January 6`,`Required a sermon on Luke 2`],a:0,n:`The fine was five shillings. The law was repealed in 1681.`}]},
  {t:`Rewind`,s:`Movies & Specials`,q:[
   {q:`In A Charlie Brown Christmas, what does Linus let go of the moment he says "Fear not"?`,o:[`His thumb`,`The little tree`,`His blanket`,`Snoopy's food dish`],a:2,n:`He picks it back up once he finishes. A lot of viewers think that was deliberate.`},
-  {q:`In Netflix's animated film Klaus (2019), what job sends Jesper to the town of Smeerensburg?`,o:[`Postman`,`Schoolteacher`,`Toymaker`,`Lighthouse keeper`],a:0,n:`He has to process 6,000 letters, so he gets the town's kids writing to Klaus.`,k:`o`},
+  {q:`In The Muppet Christmas Carol, which Muppet narrates the story as Charles Dickens?`,o:[`Kermit`,`Fozzie`,`Rizzo`,`Gonzo`],a:3,n:`Rizzo the Rat tags along as his sidekick. Kermit plays Bob Cratchit, and Michael Caine plays Scrooge.`},
   {q:`Who narrates the original 1966 How the Grinch Stole Christmas?`,o:[`Burl Ives`,`Jimmy Stewart`,`Vincent Price`,`Boris Karloff`],a:3,n:`Karloff also voices the Grinch. Burl Ives was the narrator of the 1964 Rudolph special.`,k:`y`}]},
  {t:`Around the Tree`,s:`Traditions`,q:[
   {q:`Where does the "X" in "Xmas" come from?`,o:[`The Roman numeral ten`,`1950s advertising shorthand`,`The Greek letter chi, the first letter of "Christ"`,`A symbol for the cross`],a:2,n:`"Christ" in Greek is ΧΡΙΣΤΟΣ. The abbreviation is centuries old and isn't an attempt to take Christ out of Christmas.`},
