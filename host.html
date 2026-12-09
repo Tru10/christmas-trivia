@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -113,11 +113,11 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=13"></script>
-<script src="qrcode.js?v=13"></script>
-<script src="cfg.js?v=13"></script>
-<script src="data.js?v=13"></script>
-<script src="audio.js?v=13"></script>
+<script src="supabase.js?v=15"></script>
+<script src="qrcode.js?v=15"></script>
+<script src="cfg.js?v=15"></script>
+<script src="data.js?v=15"></script>
+<script src="audio.js?v=15"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -125,7 +125,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fresh=()=>({code:Array.from({length:4},()=>'BCDFGHJKLMNPQRSTVWXZ'[Math.random()*20|0]).join(''),teams:{},order:[],round:0,used:{},pick:0,phase:'lobby',wager:{},view:'lobby'});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.code)S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let Q=null,ch=null,live=false,tick=null;
+let Q=null,ch=null,live=false,tick=null,lastQ=null;
 const teams=()=>S.order.map(p=>({pid:p,...S.teams[p]}));
 const ranked=()=>teams().sort((a,b)=>b.score-a.score);
 let autoI=null;function stopAuto(){clearInterval(autoI);autoI=null}
@@ -146,6 +146,7 @@ function push(){if(!ch||!live)return;const st={phase:S.phase,teams:ranked().map(
   if(Q&&S.phase==='question'){const mine={};for(const p in Q.ans)mine[p]=Q.ans[p].c;
     st.q={id:Q.id,cat:Q.cat,val:Q.final?'':Q.val+' points',text:Q.q.q,opts:Q.q.o,status:Q.status,total:Q.total,endsIn:Q.hard?Q.frozen+1e9:Math.max(0,Q.endsAt-Date.now()),pausedFor:Q.hard?1e9:Math.max(0,(Q.pausedUntil||0)-Date.now()),mine,
       correct:Q.status==='done'?Q.q.a:null,results:Q.status==='done'?Q.results:null}}
+  else if(S.phase==='board'&&lastQ){st.phase='question';st.q=lastQ}
   ch.send({type:'broadcast',event:'state',payload:st})}
 setInterval(()=>{if(S.phase==='question'&&Q&&Q.status==='live')push()},2500);
 setInterval(()=>{if(S.phase!=='question'||!Q||Q.status!=='live')push()},8000);
@@ -174,7 +175,7 @@ function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMo
 function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const c=R[it.r].cats[it.ci],rr=Math.floor(S.idx/PER);
   startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`Round ${rr+1}, Question ${S.idx%PER+1}`,q:c.q[it.qi],val:ROUNDS[rr].pts,total:ROUNDS[rr].time*1000,final:false})}
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
-function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
+function startQ(o){lastQ=null;Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
   $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
   $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
   $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';$('bar').style.background='var(--gold)';
@@ -201,16 +202,17 @@ function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);AU.music(f
   $('liveBox').classList.add('hide');$('doneBox').classList.remove('hide');$('qNote').textContent=Q.q.n;
   $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
     return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
+  {const mine={};for(const p in Q.ans)mine[p]=Q.ans[p].c;lastQ={id:Q.id,cat:Q.cat,val:Q.final?'':Q.val+' points',text:Q.q.q,opts:Q.q.o,status:'done',total:Q.total,endsIn:0,mine,correct:Q.q.a,results:{...Q.results}}}
   const fin=Q.final,lab=fin?'Show final scores':'Show scores',nx=()=>standings(fin?'end':'after');ctrl([['btn',lab,nx]]);auto('#ctrl .btn',6,lab,nx);push()}
 function ctrl(list){$('ctrl').replaceChildren(...list.map(([c,t,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.addEventListener('click',f);return b}))}
 
 /* ---------- standings ---------- */
 let sMode='after',animT=[];
 function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager':mode==='end'?'end':'board';save();
-  const nx=SEQ[S.idx],newRound=mode==='after'&&nx&&S.idx>0&&S.idx%PER===0;
-  $('sKicker').textContent=mode==='wager'?'Final Wager':mode==='end'?'Final scores':S.idx%PER===0&&S.idx>0?`End of Round ${S.idx/PER}`:`After Round ${Math.floor((S.idx-1)/PER)+1}, Question ${(S.idx-1)%PER+1}`;
-  const lead=ranked()[0];$('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':newRound&&lead?`${lead.name} leads!`:'Scores';
-  const b=mode==='after'?[['btn',nx?(newRound?`Start Round ${S.idx/PER+1} (${ROUNDS[S.idx/PER].pts} points each)`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
+  const nx=SEQ[S.idx],newRound=mode==='after'&&nx&&S.idx%PER===0;
+  $('sKicker').textContent=mode==='wager'?'Final Wager':mode==='end'?'Final scores':S.idx===0?'Christmas Trivia Night':S.idx%PER===0?`End of Round ${S.idx/PER}`:`After Round ${Math.floor((S.idx-1)/PER)+1}, Question ${(S.idx-1)%PER+1}`;
+  const lead=ranked()[0];$('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':newRound&&S.idx===0?`${S.order.length} team${S.order.length===1?' is':'s are'} in!`:newRound&&lead?`${lead.name} leads!`:'Scores';
+  const b=mode==='after'?[['btn',nx?(newRound?`Start Round ${S.idx/PER+1}`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
     :mode==='wager'?[['btn','Show the final question',startFinal]]:[['ghost','Join screen',lobby]];
   $('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
   show('standv');
@@ -218,8 +220,8 @@ function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager
   const q=Q;Q=null;
   if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();
   if(newRound){const k=S.idx/PER,Rn=ROUNDS[k],mult=['','Double','Triple'][k];
-    animT.push(setTimeout(()=>{AU.sfx('fanfare');$('rAnn').innerHTML=`<div class="ann"><p class="k">Get ready… the stakes are going up</p><h2>Round ${k+1}</h2><div class="stats"><div><b>${Rn.pts}</b><span>points per question</span></div><div><b>${Rn.time}s</b><span>to answer (was ${ROUNDS[k-1].time}s)</span></div></div><p class="tag">${mult} the points. Less time to think!</p></div>`;
-      auto('#sCtrl .btn',20,`Start Round ${k+1}`,openNext,1)},3600))}
+    animT.push(setTimeout(()=>{AU.sfx('fanfare');$('rAnn').innerHTML=k===0?`<div class="ann"><p class="k">Let's get started</p><h2>Round 1</h2><div class="stats"><div><b>${Rn.pts}</b><span>points per question</span></div><div><b>${Rn.time}s</b><span>to answer</span></div></div><p class="tag">Answer on your phone. Faster answers earn more points!</p></div>`
+      :`<div class="ann"><p class="k">Get ready… the stakes are going up</p><h2>Round ${k+1}</h2><div class="stats"><div><b>${Rn.pts}</b><span>points per question</span></div><div><b>${Rn.time}s</b><span>to answer (was ${ROUNDS[k-1].time}s)</span></div></div><p class="tag">${mult} the points. Less time to think!</p></div>`},q&&q.prev?3600:250))}
   push()}
 const row=p=>$('lb').querySelector(`[data-p="${CSS.escape(p)}"]`);
 function rowsHTML(list,sc){return list.map(t=>`<div class="r" data-p="${esc(t.pid)}"><i></i><span class="n">${esc(t.name)}</span><span class="d"></span><span class="sc">${sc(t)}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100" aria-label="Take 100">−</button><button data-adj="${esc(t.pid)}" data-d="100" aria-label="Give 100">+</button></span></div>`).join('')}
@@ -235,17 +237,17 @@ function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').clas
   rs.forEach(e=>e.style.transition='none');place(before.map(t=>t.pid));void $('lb').offsetHeight;rs.forEach(e=>e.style.transition='');
   animT.push(setTimeout(()=>ts.forEach(t=>{const el=row(t.pid);if(!el)return;const p=res[t.pid],d=el.querySelector('.d');
     if(t===ts[0])AU.sfx('count');d.textContent=p==null?'no answer':p>0?`+${p}`:p<0?`${p}`:'+0';d.classList.toggle('neg',p<0);d.classList.add('on');countUp(el.querySelector('.sc'),prev[t.pid]??0,t.score)}),900));
-  animT.push(setTimeout(()=>{place(ranked().map(t=>t.pid));AU.sfx('whoosh')},2300));if(sMode==='end')animT.push(setTimeout(()=>AU.sfx('fanfare'),3400))}
+  animT.push(setTimeout(()=>{const nw=ranked().map(t=>t.pid);place(nw);if(nw.join()!==before.map(t=>t.pid).join())AU.sfx('whoosh')},2300));if(sMode==='end')animT.push(setTimeout(()=>AU.sfx('fanfare'),3400))}
 
 /* ---------- events ---------- */
-function resume(){S.phase==='lobby'?openNext():S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
+function resume(){S.phase==='lobby'?standings('after'):S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
 $('startBtn').addEventListener('click',resume);
 const sndLbl=()=>$('soundBtn').textContent=AU.on?'🔊 Sound on':'🔇 Sound off';sndLbl();$('soundBtn').addEventListener('click',()=>{AU.toggle();sndLbl();if(AU.on&&Q&&Q.status==='live'&&!paused)AU.music(true)});
 document.addEventListener('pointerdown',()=>AU.init(),true);
 $('pauseBtn').addEventListener('click',()=>setPause(!paused));$('resumeBtn').addEventListener('click',()=>setPause(false));
 $('killBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again: end game and reset scores';b.style.opacity=1;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Quit to main screen';b.style.opacity=''}},4000);return}
-  setPause(false);AU.music(false);clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
-$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){if(ch&&live)ch.send({type:'broadcast',event:'ended',payload:{}});S=fresh();S.idx=0;save();lobby();setTimeout(()=>{connect();lobby()},600);e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
+  setPause(false);AU.music(false);lastQ=null;clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
+$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){if(ch&&live)ch.send({type:'broadcast',event:'ended',payload:{}});lastQ=null;S=fresh();S.idx=0;save();lobby();setTimeout(()=>{connect();lobby()},600);e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
 $('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
 $('lb').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();staticStand();push()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
