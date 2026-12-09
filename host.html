@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -112,10 +112,10 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=11"></script>
-<script src="qrcode.js?v=11"></script>
-<script src="cfg.js?v=11"></script>
-<script src="data.js?v=11"></script>
+<script src="supabase.js?v=12"></script>
+<script src="qrcode.js?v=12"></script>
+<script src="cfg.js?v=12"></script>
+<script src="data.js?v=12"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -240,7 +240,7 @@ $('startBtn').addEventListener('click',resume);
 $('pauseBtn').addEventListener('click',()=>setPause(!paused));$('resumeBtn').addEventListener('click',()=>setPause(false));
 $('killBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again: end game and reset scores';b.style.opacity=1;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Quit to main screen';b.style.opacity=''}},4000);return}
   setPause(false);clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
-$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){S=fresh();S.idx=0;save();connect();lobby();e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
+$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){if(ch&&live)ch.send({type:'broadcast',event:'ended',payload:{}});S=fresh();S.idx=0;save();lobby();setTimeout(()=>{connect();lobby()},600);e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
 $('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
 $('lb').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();staticStand();push()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
