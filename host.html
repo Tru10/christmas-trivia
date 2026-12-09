@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -97,10 +97,10 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=6"></script>
-<script src="qrcode.js?v=6"></script>
-<script src="cfg.js?v=6"></script>
-<script src="data.js?v=6"></script>
+<script src="supabase.js?v=7"></script>
+<script src="qrcode.js?v=7"></script>
+<script src="cfg.js?v=7"></script>
+<script src="data.js?v=7"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -149,10 +149,10 @@ function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMo
 
 /* ---------- question ---------- */
 function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const rd=R[it.r],c=rd.cats[it.ci];
-  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:c.s,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
+  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`Question ${S.idx+1} of ${SEQ.length}`,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
-  $('qCat').textContent=Q.final?Q.cat:`Question ${Q.num} of ${SEQ.length} · ${Q.cat}`;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
+  $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
   $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
   $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';$('bar').style.background='var(--gold)';
   drawAns();show('qv');go()}
