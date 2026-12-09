@@ -49,10 +49,13 @@
 .ans span{background:#ffffff10;color:var(--mute);border-radius:30px;padding:6px 14px;font-weight:700}.ans span.in{background:var(--ok);color:#fff}
 /* standings */
 #standv .wrap{max-width:1000px;text-align:center}#standv h1{font-size:clamp(40px,6vw,80px);margin-bottom:24px}
-.lb{display:grid;gap:10px;text-align:left;margin-bottom:28px}
-.lb div{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg2);padding:12px 20px;border-radius:12px;font-size:clamp(20px,2.4vw,34px)}
-.lb div:first-child{background:var(--gold);color:#22180a;font-weight:700}
-.lb i{font-style:normal;font-family:Fraunces,serif;font-weight:800}
+.lb{position:relative;margin:0 auto 28px;text-align:left;--rh:clamp(52px,7.5vh,78px)}
+.lb .r{position:absolute;left:0;right:0;height:var(--rh);display:grid;grid-template-columns:2em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--bg2);padding:0 12px 0 20px;border-radius:12px;font-size:clamp(20px,2.4vw,32px);transition:transform .9s cubic-bezier(.25,.8,.25,1),background .5s}
+.lb .r.first{background:var(--gold);color:#22180a;font-weight:700}
+.lb i{font-style:normal;font-family:Fraunces,serif;font-weight:800}.lb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .sc{font-family:Fraunces,serif;font-weight:800;min-width:3ch;text-align:right}
+.lb .d{font-size:.7em;font-weight:700;color:#8fd3a8;opacity:0;transition:opacity .4s;white-space:nowrap}.lb .d.on{opacity:1}.lb .first .d{color:#1d5a35}.lb .d.neg{color:#f19aa8}
+.lb .adj{display:flex;gap:4px}.lb .adj button{min-height:30px;padding:0 10px;background:#ffffff14;font-size:14px;opacity:.5}
 .wg{color:var(--mute);font-size:clamp(17px,1.7vw,24px)}
 @media(max-width:700px){.opts{grid-template-columns:1fr}}
 </style>
@@ -71,11 +74,7 @@
   <div class="qr" id="qr"></div>
 </div></section>
 
-<section id="board" class="view hide">
-  <div class="top"><h2 id="roundTitle"></h2><span class="pick" id="pickLine"></span><div class="row"><button class="ghost" id="lobbyBtn">Join screen</button><button class="btn" id="nextBtn"></button></div></div>
-  <div class="grid" id="grid"></div>
-  <div class="scores" id="scores"></div>
-</section>
+
 
 <section id="qv" class="view hide">
   <div class="qhead"><span id="qCat"></span><span id="qVal"></span></div>
@@ -134,78 +133,86 @@ function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
 function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
   const left=Q.endsAt-Date.now();if(left<=0)return;Q.ans[pid]={c,left};drawAns();
   if(S.order.every(p=>Q.ans[p]))finish();else push()}
-function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();drawStand();push()}
+function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
 
 /* ---------- lobby ---------- */
+const SEQ=[];R.forEach((rd,r)=>{for(let qi=0;qi<3;qi++)rd.cats.forEach((c,ci)=>SEQ.push({r,ci,qi}))});
+if(S.idx==null)S.idx=0;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
   const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true});
   $('startBtn').textContent=S.phase==='lobby'?'Start the game':'Back to the game';drawLobby();show('lobby')}
 function drawLobby(){$('lobbyTeams').innerHTML=teams().map(t=>`<span class="chip">${esc(t.name)}<button data-kick="${esc(t.pid)}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('');
   $('lobbyCount').textContent=S.order.length?`${S.order.length} team${S.order.length>1?'s':''} joined.`:'No teams yet.';$('startBtn').disabled=!S.order.length}
-function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='board')scores();else if(S.view==='stand')drawStand()}
-
-/* ---------- board ---------- */
-function scores(){$('scores').innerHTML=teams().map((t,i)=>`<div class="team${i===S.pick%Math.max(1,S.order.length)?' up':''}"><span class="n">${esc(t.name)}</span><span class="s">${t.score}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100">−</button><button data-adj="${esc(t.pid)}" data-d="100">+</button></span></div>`).join('');
-  const up=teams()[S.pick%Math.max(1,S.order.length)];$('pickLine').textContent=up?`${up.name} picks next`:''}
-function board(){S.view='board';if(S.phase!=='end')S.phase='board';save();const rd=R[S.round];let left=0,h=rd.cats.map(c=>`<div class="cat"><b>${c.t}</b><small>${c.s}</small></div>`).join('');
-  for(let qi=0;qi<3;qi++)rd.cats.forEach((c,ci)=>{const u=S.used[`${S.round}-${ci}-${qi}`];if(!u)left++;h+=`<button class="tile${u?' used':''}" data-c="${ci}" data-q="${qi}"${u?' disabled':''}>${rd.vals[qi]}</button>`});
-  $('grid').innerHTML=h;$('roundTitle').textContent=`${rd.name} · ${rd.vals[0]}–${rd.vals[2]} points`;
-  $('nextBtn').textContent=(S.round===0?'Go to Round Two':'Go to Final Wager')+(left?` (${left} left)`:'');scores();show('board');push()}
+function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMode==='wager')staticStand();else if(S.view==='q'&&Q)drawAns()}
 
 /* ---------- question ---------- */
-function openQ(ci,qi){const rd=R[S.round],c=rd.cats[ci];startQ({id:`${S.round}-${ci}-${qi}`,ci,qi,cat:`${c.t} · ${c.s}`,q:c.q[qi],val:rd.vals[qi],total:rd.time*1000,final:false})}
+function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const rd=R[it.r],c=rd.cats[it.ci];
+  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`${c.t} · ${c.s}`,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
+function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
-  $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
+  $('qCat').textContent=Q.final?Q.cat:`Question ${Q.num} of ${SEQ.length} · ${Q.cat}`;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
   $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
-  $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';
-  drawAns();ctrl([['btn',`Start ${Q.total/1000}s timer`,go],...(Q.final?[]:[['ghost','Back to board',()=>{Q=null;board()}]])]);show('qv');push()}
-function go(){Q.status='live';Q.endsAt=Date.now()+Q.total;clearInterval(tick);
+  $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';$('bar').style.background='var(--gold)';
+  drawAns();ctrl([['btn',`Start ${Q.total/1000}s timer`,go]]);show('qv');push()}
+function go(){if(!Q||Q.status!=='ready')return;Q.status='live';Q.endsAt=Date.now()+Q.total;clearInterval(tick);
   tick=setInterval(()=>{const l=Math.max(0,Q.endsAt-Date.now());$('secs').textContent=Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/Q.total})`;$('bar').style.background=l<5000?'var(--red)':'var(--gold)';if(!l)finish()},100);
   ctrl([['ghost','End early',finish]]);push()}
 function drawAns(){$('ans').innerHTML=`<b style="color:var(--mute)">${Object.keys(Q.ans).length} of ${S.order.length} answered</b>`+teams().map(t=>`<span class="${Q.ans[t.pid]?'in':''}">${esc(t.name)}</span>`).join('')}
-function finish(){if(!Q||Q.status==='done')return;clearInterval(tick);Q.status='done';
-  for(const t of teams()){const a=Q.ans[t.pid];let pts;
+function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);Q.status='done';Q.prev={};
+  for(const t of teams()){Q.prev[t.pid]=t.score;const a=Q.ans[t.pid];let pts;
     if(Q.final){const w=S.wager[t.pid]||0;pts=a&&a.c===Q.q.a?w:-w}
     else if(!a)pts=null;else if(a.c!==Q.q.a)pts=0;else pts=Math.round(Q.val*(.5+.5*a.left/Q.total)/10)*10;
     Q.results[t.pid]=pts;if(pts)S.teams[t.pid].score+=pts}
-  if(!Q.final){S.used[Q.id]=1;S.pick=(S.pick+1)%Math.max(1,S.order.length)}save();
+  if(!Q.final)S.idx++;save();
   $('qv').classList.add('done');$('qOpts').children[Q.q.a].classList.add('right');
   const cnt=[0,0,0,0];Object.values(Q.ans).forEach(a=>cnt[a.c]++);[...$('qOpts').children].forEach((el,i)=>el.querySelector('.c').textContent=cnt[i]?`${cnt[i]} team${cnt[i]>1?'s':''}`:'');
   $('liveBox').classList.add('hide');$('doneBox').classList.remove('hide');$('qNote').textContent=Q.q.n;
   $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
     return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
-  ctrl([['btn',Q.final?'Final standings':'Show standings',()=>Q.final?(S.phase='end',standings('end')):standings('after')]]);push()}
+  ctrl([['btn',Q.final?'Show final scores':'Show scores',()=>standings(Q.final?'end':'after')]]);push()}
 function ctrl(list){$('ctrl').replaceChildren(...list.map(([c,t,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.addEventListener('click',f);return b}))}
 
-/* ---------- standings / final ---------- */
-let sMode='after';
-function standings(mode){sMode=mode;S.view='stand';if(mode!=='after')S.phase=mode==='wager'?'wager':mode==='end'?'end':'board';else S.phase='board';Q=mode==='end'?Q:null;save();
-  const rd=R[S.round],left=rd.cats.length*3-Object.keys(S.used).filter(k=>k.startsWith(S.round+'-')).length;
-  $('sKicker').textContent={after:'Standings',round:`End of ${rd.name}`,wager:'Final Wager',end:'Final scores'}[mode];
-  $('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':ranked()[0]?`${ranked()[0].name} leads`:'Standings';
-  const b=[];
-  if(mode==='after')b.push(['btn',left?'Back to the board':S.round===0?'End of Round One':'Go to Final Wager',()=>left?board():S.round===0?standings('round'):standings('wager')]);
-  if(mode==='round')b.push(['btn','Start Round Two',()=>{S.round=1;board()}]);
-  if(mode==='wager')b.push(['ghost','Back to board',board],['btn','Show the final question',()=>startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})]);
-  if(mode==='end')b.push(['ghost','Join screen',lobby]);
-  ctrl.call(null,[]);$('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
-  drawStand();show('standv');push()}
-function drawStand(){const wg=sMode==='wager';$('lb').innerHTML=ranked().map((t,i)=>`<div><i>${i+1}</i><span>${esc(t.name)}</span><b>${t.score}${wg?(S.wager[t.pid]!=null?' · wagered ✓':' · waiting'):''}</b></div>`).join('');
-  $('wgLine').classList.toggle('hide',!wg);if(wg)$('wgLine').textContent=`Teams are placing secret wagers on their phones (${Object.keys(S.wager).length} of ${S.order.length} in). No wager counts as 0.`}
+/* ---------- standings ---------- */
+let sMode='after',animT=[];
+function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager':mode==='end'?'end':'board';save();
+  const nx=SEQ[S.idx],newRound=mode==='after'&&nx&&S.idx>0&&nx.r!==SEQ[S.idx-1].r;
+  $('sKicker').textContent=mode==='wager'?'Final Wager':mode==='end'?'Final scores':newRound?`End of ${R[SEQ[S.idx-1].r].name}`:`After question ${S.idx} of ${SEQ.length}`;
+  $('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':'Scores';
+  const b=mode==='after'?[['btn',nx?(newRound?`Start ${R[nx.r].name} (points double)`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
+    :mode==='wager'?[['btn','Show the final question',startFinal]]:[['ghost','Join screen',lobby]];
+  $('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
+  show('standv');const q=Q;Q=null;
+  if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();push()}
+const row=p=>$('lb').querySelector(`[data-p="${CSS.escape(p)}"]`);
+function rowsHTML(list,sc){return list.map(t=>`<div class="r" data-p="${esc(t.pid)}"><i></i><span class="n">${esc(t.name)}</span><span class="d"></span><span class="sc">${sc(t)}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100" aria-label="Take 100">−</button><button data-adj="${esc(t.pid)}" data-d="100" aria-label="Give 100">+</button></span></div>`).join('')}
+function place(order){const f=$('lb').querySelector('.r'),h=f?f.offsetHeight+10:80;$('lb').style.height=Math.max(0,order.length*h-10)+'px';
+  order.forEach((p,i)=>{const el=row(p);if(!el)return;el.style.transform=`translateY(${i*h}px)`;el.querySelector('i').textContent=i+1;el.classList.toggle('first',i===0)})}
+function staticStand(){animT.forEach(clearTimeout);const r=ranked();$('lb').innerHTML=rowsHTML(r,t=>t.score);place(r.map(t=>t.pid));
+  if(sMode==='wager')r.forEach(t=>{const d=row(t.pid).querySelector('.d');d.textContent=S.wager[t.pid]!=null?'wagered ✓':'waiting…';d.classList.add('on')});
+  $('wgLine').classList.toggle('hide',sMode!=='wager');if(sMode==='wager')$('wgLine').textContent=`Teams are placing secret wagers on their phones (${Object.keys(S.wager).length} of ${S.order.length} in). No wager counts as 0.`}
+function countUp(el,a,b){const t0=performance.now(),D=900;const f=now=>{const k=Math.min(1,(now-t0)/D);el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').classList.add('hide');
+  const ts=teams(),before=[...ts].sort((a,b)=>(prev[b.pid]??0)-(prev[a.pid]??0));
+  $('lb').innerHTML=rowsHTML(before,t=>prev[t.pid]??0);const rs=[...$('lb').querySelectorAll('.r')];
+  rs.forEach(e=>e.style.transition='none');place(before.map(t=>t.pid));void $('lb').offsetHeight;rs.forEach(e=>e.style.transition='');
+  animT.push(setTimeout(()=>ts.forEach(t=>{const el=row(t.pid);if(!el)return;const p=res[t.pid],d=el.querySelector('.d');
+    d.textContent=p==null?'no answer':p>0?`+${p}`:p<0?`${p}`:'+0';d.classList.toggle('neg',p<0);d.classList.add('on');countUp(el.querySelector('.sc'),prev[t.pid]??0,t.score)}),900));
+  animT.push(setTimeout(()=>place(ranked().map(t=>t.pid)),2300))}
 
 /* ---------- events ---------- */
-$('startBtn').addEventListener('click',()=>{S.phase==='end'?standings('end'):S.phase==='wager'?standings('wager'):board()});
-$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){S=fresh();save();connect();lobby();e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
-$('lobbyBtn').addEventListener('click',lobby);
-$('nextBtn').addEventListener('click',()=>S.round===0?standings('round'):standings('wager'));
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)openQ(+b.dataset.c,+b.dataset.q)});
+function resume(){S.phase==='lobby'?openNext():S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
+$('startBtn').addEventListener('click',resume);
+$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){S=fresh();S.idx=0;save();connect();lobby();e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
 $('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
-$('scores').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();scores();push()});
-document.addEventListener('keydown',e=>{if(e.key===' '&&S.view==='q'&&Q&&Q.status==='ready'&&!e.target.matches('input')){e.preventDefault();go()}});
+$('lb').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();staticStand();push()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
+  if(e.key===' '&&S.view==='q'&&Q&&Q.status==='ready'){e.preventDefault();go()}
+  else if(e.key==='Enter'||e.key==='ArrowRight'){const b=document.querySelector(S.view==='q'?'#ctrl .btn':S.view==='stand'?'#sCtrl .btn':'#none');if(b){e.preventDefault();b.click()}}});
+document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>document.activeElement&&document.activeElement.blur(),0)});
 
 connect();
-if(S.view==='board')board();else if(S.view==='stand')standings(S.phase==='wager'?'wager':S.phase==='end'?'end':'after');else lobby();
+if(S.view==='lobby'||S.phase==='lobby')lobby();else resume();
 }
 </script>
 </body>
