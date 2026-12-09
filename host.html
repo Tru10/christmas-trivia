@@ -149,7 +149,7 @@ function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMo
 
 /* ---------- question ---------- */
 function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const rd=R[it.r],c=rd.cats[it.ci];
-  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`${c.t} · ${c.s}`,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
+  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:c.s,q:c.q[it.qi],val:rd.vals[it.qi],total:rd.time*1000,final:false})}
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
   $('qCat').textContent=Q.final?Q.cat:`Question ${Q.num} of ${SEQ.length} · ${Q.cat}`;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;

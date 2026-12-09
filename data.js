@@ -5,7 +5,7 @@ window.R=[
   {q:`Only two Gospels tell the story of Jesus' birth. Which two?`,o:[`Matthew and Mark`,`Luke and John`,`Matthew and Luke`,`Mark and Luke`],a:2,n:`Mark opens with John the Baptist, and John opens "in the beginning," before creation. Only Matthew and Luke tell the birth story.`},
   {q:`Whose decree sent Joseph and Mary to Bethlehem?`,o:[`Caesar Augustus`,`Herod the Great`,`Quirinius`,`Pontius Pilate`],a:0,n:`Luke 2:1. Quirinius is the trap: Luke 2:2 says he was governor of Syria at the time, but the decree came from Caesar.`},
   {q:`According to Matthew, where did the wise men find the child Jesus?`,o:[`In a manger`,`In a stable`,`At the temple`,`In a house`],a:3,n:`Matthew 2:11. Herod later targets boys "two years old and under," so the Magi probably arrived well after the birth. Sorry, nativity sets.`}]},
- {t:`Long Expected`,s:`Prophecy & Promise`,q:[
+ {t:`Long Expected`,s:`Prophecy`,q:[
   {q:`Which prophet named Bethlehem as the birthplace of Israel's coming ruler?`,o:[`Isaiah`,`Micah`,`Jeremiah`,`Malachi`],a:1,n:`Micah 5:2. The chief priests and scribes quote it to Herod in Matthew 2.`},
   {q:`The first promise of a Redeemer, the woman's offspring crushing the serpent's head, is found in which book?`,o:[`Isaiah`,`Psalms`,`Genesis`,`Exodus`],a:2,n:`Genesis 3:15, often called the protoevangelium ("first gospel"). The promise comes right after the fall.`},
   {q:`Matthew ties Herod's massacre to "Rachel weeping for her children." Which prophet is he quoting?`,o:[`Jeremiah`,`Isaiah`,`Ezekiel`,`Zechariah`],a:0,n:`Jeremiah 31:15. The same chapter goes on to promise the new covenant (31:31).`}]},
@@ -27,11 +27,11 @@ window.R=[
   {q:`Mary's song of praise in Luke 1 is traditionally called…`,o:[`The Benedictus`,`The Nunc Dimittis`,`The Magnificat`,`The Gloria`],a:2,n:`Each name comes from the song's first Latin words. The Benedictus is Zechariah's song, the Nunc Dimittis is Simeon's, and the Gloria is the angels'.`},
   {q:`At the temple, Mary and Joseph brought the offering the Law allowed for families who couldn't afford a lamb. What was it?`,o:[`A young goat`,`A pair of turtledoves or two pigeons`,`A tenth of their grain`,`A silver shekel`],a:1,n:`Luke 2:24 and Leviticus 12:8. The Son of God was born into a poor family.`},
   {q:`In Matthew 1–2, how many times is Joseph guided by a dream?`,o:[`One`,`Two`,`Three`,`Four`],a:3,n:`To take Mary as his wife (1:20), to flee to Egypt (2:13), to go back to Israel (2:19), and to settle in Galilee (2:22). The Magi have a dream too, but it doesn't count.`}]},
- {t:`The Word Made Flesh`,s:`Why He Came`,q:[
+ {t:`The Word Made Flesh`,s:`The Incarnation`,q:[
   {q:`In 1 Corinthians 15, Paul calls Christ the "last"…`,o:[`Prophet`,`Adam`,`Lamb`,`Priest`],a:1,n:`1 Corinthians 15:45. The first Adam brought death and the last Adam brings life (see also Romans 5).`},
   {q:`"Jesus" is the Greek form of which Hebrew name?`,o:[`Joshua`,`Isaiah`,`Elisha`,`Joseph`],a:0,n:`Joshua (Yeshua) means "Yahweh saves," which is why the angel told Joseph the boy "will save his people from their sins" (Matt. 1:21). Isaiah and Elisha have similar meanings, which is what makes them good traps.`},
   {q:`Which council, in AD 451, defined Christ as one person in two natures, "without confusion, change, division, or separation"?`,o:[`Nicaea`,`Constantinople`,`Chalcedon`,`Ephesus`],a:2,n:`That's the Chalcedonian Definition. The 1689 Confession (ch. 8) says the same: two whole, distinct natures joined in one person.`}]},
- {t:`Hymnals & History`,s:`Christmas Past`,q:[
+ {t:`Hymnals & History`,s:`Church History`,q:[
   {q:`Who wrote "Hark! The Herald Angels Sing"?`,o:[`Isaac Watts`,`John Newton`,`Fanny Crosby`,`Charles Wesley`],a:3,n:`Wesley's original first line was "Hark, how all the welkin rings." George Whitefield changed it, and the tune comes from Mendelssohn.`},
   {q:`Isaac Watts wrote "Joy to the World" as a paraphrase of which Psalm?`,o:[`Psalm 23`,`Psalm 98`,`Psalm 100`,`Psalm 150`],a:1,n:`Watts published it in 1719 as a song about Christ's reign. It became a Christmas carol only later.`},
   {q:`In 1659, Puritan Massachusetts passed a law about Christmas. What did it do?`,o:[`Fined anyone caught celebrating it`,`Made it a day of fasting`,`Moved it to January 6`,`Required a sermon on Luke 2`],a:0,n:`The fine was five shillings. The law was repealed in 1681.`}]},
@@ -44,4 +44,4 @@ window.R=[
   {q:`Scrooge's first name comes from 1 Samuel 7. What does "Ebenezer" mean?`,o:[`Stone of help`,`God is gracious`,`The Lord provides`,`Son of my right hand`],a:0,n:`Samuel set up a stone and named it Ebenezer, saying, "Till now the Lord has helped us." It's the same Ebenezer you raise in "Come Thou Fount."`},
   {q:`The real St. Nicholas was a 4th-century bishop of Myra. What country is Myra in today?`,o:[`Greece`,`Italy`,`Netherlands`,`Turkey`],a:3,n:`His relics were moved to Bari, Italy, in 1087. The Dutch "Sinterklaas" is where the name "Santa Claus" comes from.`}]}
 ]}];
-window.FINAL={cat:`The Family Tree`,q:`Besides Mary, Matthew's genealogy of Jesus names four women (one only as "the wife of Uriah"). Which of these is NOT one of them?`,o:[`Tamar`,`Rahab`,`Sarah`,`Ruth`],a:2,n:`The four are Tamar, Rahab, Ruth and Bathsheba. Each brings scandal or foreign roots, and grace runs right through Christ's family line.`};
+window.FINAL={cat:`Matthew's Genealogy`,q:`Besides Mary, Matthew's genealogy of Jesus names four women (one only as "the wife of Uriah"). Which of these is NOT one of them?`,o:[`Tamar`,`Rahab`,`Sarah`,`Ruth`],a:2,n:`The four are Tamar, Rahab, Ruth and Bathsheba. Each brings scandal or foreign roots, and grace runs right through Christ's family line.`};
