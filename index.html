@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Christmas Trivia · Play</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.top b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top span{font-family:Fraunces,serif;font-weight:800;font-size:28px;color:var(--gold)}
+h1{font-size:34px}
+.card{background:var(--bg2);border-radius:16px;padding:18px}
+.meta{color:var(--gold);font-weight:700}
+.qt{font-size:20px;margin:6px 0 0}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:#0b241b;border:3px solid #ffffff28;border-radius:14px;padding:14px;font-size:19px;line-height:1.25;min-height:64px}
+.opt .L{font-family:Fraunces,serif;font-weight:800;font-size:28px;color:var(--gold);flex:none;width:1.1em}
+.opt.sel{border-color:var(--gold);background:#3a5a2a}
+.opt.right{border-color:#8fd3a8;background:#2b6146}
+.clock{display:flex;align-items:center;gap:12px}.clock b{font-family:Fraunces,serif;font-size:40px;min-width:2.2ch}
+.bar{flex:1;height:12px;background:#ffffff18;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
+.big{font-family:Fraunces,serif;font-weight:800;font-size:44px;line-height:1.05}
+.st{display:grid;gap:6px}.st div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#0b241b}
+.st div.me{outline:2px solid var(--gold)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block}.dot.on{background:#6fd39a}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b id="me">Christmas Trivia</b><span id="myScore"></span></div>
+
+  <section id="join" class="card hide">
+    <h1>Join the game</h1>
+    <p class="sub">One phone per team. Pick a team name everyone can see on the TV.</p>
+    <div style="display:grid;gap:12px">
+      <input class="field" id="codeIn" placeholder="Game code" autocapitalize="characters" maxlength="4">
+      <input class="field" id="nameIn" placeholder="Team name" maxlength="24">
+      <button class="btn" id="joinBtn">Join</button>
+    </div>
+  </section>
+
+  <section id="wait" class="card hide"><h1 id="waitTitle">You're in!</h1><p class="sub" id="waitSub">Watch the TV. Questions will show up here.</p></section>
+
+  <section id="wager" class="card hide">
+    <p class="meta">Final Wager · <span id="wCat"></span></p>
+    <h1>How much will you bet?</h1>
+    <p class="sub" id="wSub"></p>
+    <div style="display:grid;gap:12px"><input class="field" id="wIn" type="number" inputmode="numeric" min="0"><button class="btn" id="wBtn">Lock in wager</button></div>
+    <p class="gold hide" id="wDone"></p>
+  </section>
+
+  <section id="q" class="hide" style="display:grid;gap:14px">
+    <div class="card"><p class="meta" id="qMeta"></p><p class="qt" id="qText"></p></div>
+    <div class="clock" id="clock"><b id="secs"></b><div class="bar"><i id="bar"></i></div></div>
+    <p class="sub" id="qHint"></p>
+    <div class="opts" id="opts"></div>
+    <div class="card hide" id="result"></div>
+  </section>
+
+  <section id="stand" class="card hide"><h3 style="margin-bottom:10px">Standings</h3><div class="st" id="st"></div></section>
+  <p class="sub" style="text-align:center;font-size:14px"><span class="dot" id="dot"></span> <span id="conn">Connecting…</span></p>
+</main>
+<script src="supabase.js"></script>
+<script src="cfg.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search);
+let code=(P.get('g')||'').toUpperCase(),ch=null,S=null,live=false,tick=null,deadline=0,total=1,mine=null,myQ=null;
+const store=(k,v)=>{try{v===undefined?0:localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return v||null}};
+let pid=store('xt.pid');if(!pid)pid=store('xt.pid',Math.random().toString(36).slice(2,10));
+let name=code&&store('xt.code')===code?store('xt.name'):null;
+const send=(event,payload)=>ch&&ch.send({type:'broadcast',event,payload:{pid,...payload}});
+const show=(...ids)=>['join','wait','wager','q','stand'].forEach(i=>$(i).classList.toggle('hide',!ids.includes(i)));
+
+function connect(){
+  if(ch)return;ch=chan(code);
+  ch.on('broadcast',{event:'state'},m=>render(m.payload));
+  ch.subscribe(s=>{live=s==='SUBSCRIBED';$('dot').classList.toggle('on',live);$('conn').textContent=live?`Connected to game ${code}`:'Reconnecting…';
+    if(live){if(name)send('join',{name});send('hello',{})}});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live){if(name)send('join',{name});send('hello',{})}});
+
+$('codeIn').value=code;
+$('joinBtn').addEventListener('click',()=>{const c=$('codeIn').value.trim().toUpperCase(),n=$('nameIn').value.trim();
+  if(c.length!==4||!n){$('joinBtn').textContent='Enter the code and a team name';return}
+  if(c!==code&&ch){ch.unsubscribe();ch=null}
+  code=c;name=n;store('xt.code',c);store('xt.name',n);history.replaceState(null,'','?g='+c);$('joinBtn').textContent='Joining…';
+  if(ch&&live){send('join',{name});send('hello',{})}else connect()});
+$('wBtn').addEventListener('click',()=>{const t=S&&S.teams.find(t=>t.pid===pid);const max=Math.max(0,t?t.score:0);
+  const a=Math.min(max,Math.max(0,Math.round(+$('wIn').value||0)));$('wIn').value=a;send('wager',{amt:a});
+  $('wDone').textContent=`Wager locked: ${a}. You can change it until the question appears.`;$('wDone').classList.remove('hide')});
+
+function standings(){const t=S.teams;$('st').replaceChildren(...t.map((x,i)=>{const d=document.createElement('div');if(x.pid===pid)d.className='me';
+  const a=document.createElement('span');a.textContent=`${i+1}. ${x.name}`;const b=document.createElement('b');b.textContent=x.score;d.append(a,b);return d}))}
+
+function render(st){S=st;const me=st.teams.find(t=>t.pid===pid);
+  if(!me){if(name){send('join',{name});}show('join');$('me').textContent='Christmas Trivia';$('myScore').textContent='';return}
+  name=me.name;$('me').textContent=me.name;$('myScore').textContent=me.score;standings();
+  const ph=st.phase;
+  if(ph==='question'&&st.q){drawQ(st.q,me);return}
+  if(ph==='wager'){show('wager','stand');$('wCat').textContent=st.finalCat;const m=Math.max(0,me.score);$('wIn').max=m;
+    $('wSub').textContent=`You have ${me.score}. Bet anywhere from 0 to ${m}. Right answer wins it, wrong answer loses it.`;
+    if(st.wagered&&st.wagered.includes(pid)){if(!$('wDone').textContent)$('wDone').textContent='Wager locked. You can change it until the question appears.';$('wDone').classList.remove('hide')}return}
+  show('wait','stand');
+  $('waitTitle').textContent=ph==='end'?'That\'s the game!':ph==='lobby'?'You\'re in!':'Eyes on the TV';
+  $('waitSub').textContent=ph==='end'?'Merry Christmas! Final standings are below.':ph==='lobby'?'Waiting for the host to start. Watch the TV.':'The next question will appear here.';
+}
+function drawQ(q,me){show('q','stand');
+  if(myQ!==q.id){myQ=q.id;mine=null}
+  if(mine==null&&q.mine&&q.mine[pid]!=null)mine=q.mine[pid];
+  $('qMeta').textContent=q.val?`${q.cat} · ${q.val}`:q.cat;$('qText').textContent=q.text;
+  const done=q.status==='done',isLive=q.status==='live';
+  $('opts').replaceChildren(...q.opts.map((o,i)=>{const b=document.createElement('button');b.className='opt'+(mine===i?' sel':'')+(done&&q.correct===i?' right':'');
+    b.disabled=!isLive;const L=document.createElement('span');L.className='L';L.textContent='ABCD'[i];const t=document.createElement('span');t.textContent=o;b.append(L,t);
+    b.addEventListener('click',()=>{mine=i;send('ans',{id:q.id,c:i});[...$('opts').children].forEach((x,j)=>x.classList.toggle('sel',j===i));
+      $('qHint').textContent=`Locked in ${'ABCD'[i]}. Tap another to change it. Faster answers earn more points.`});return b}));
+  clearInterval(tick);
+  if(isLive){total=q.total;deadline=Date.now()+q.endsIn;$('clock').classList.remove('hide');
+    tick=setInterval(()=>{const l=Math.max(0,deadline-Date.now());$('secs').textContent=Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/total})`;if(!l)clearInterval(tick)},100);
+    $('qHint').textContent=mine==null?'Tap your answer. Faster answers earn more points!':`Locked in ${'ABCD'[mine]}. Tap another to change it.`}
+  else{$('clock').classList.add('hide');$('qHint').textContent=done?'':'Get ready… the timer starts soon.'}
+  const r=$('result');r.classList.toggle('hide',!done);
+  if(done){const pts=q.results?q.results[pid]:undefined;r.replaceChildren();const h=document.createElement('div');h.className='big';
+    h.textContent=pts==null?'No answer':pts>0?`Correct! +${pts}`:pts<0?`Wrong · ${pts}`:'Not this time';
+    const p=document.createElement('p');p.className='sub';p.textContent=`Answer: ${'ABCD'[q.correct]}. ${q.opts[q.correct]}`;r.append(h,p)}
+}
+if(code&&name){show('wait');$('waitTitle').textContent='Reconnecting…';connect()}else show('join');
+}
+</script>
+</body>
+</html>

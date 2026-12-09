@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Trivia · Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
+.wrap{max-width:1300px;margin:0 auto}
+/* lobby */
+#lobby .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+#lobby h1{font-size:clamp(44px,6vw,84px)}
+.code{font-family:Fraunces,serif;font-weight:800;font-size:clamp(56px,8vw,120px);letter-spacing:.12em;color:var(--gold);line-height:1}
+.qr{background:#fff;padding:18px;border-radius:18px;width:clamp(240px,30vw,420px)}.qr svg{display:block;width:100%;height:auto}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chip{background:var(--bg2);border-radius:30px;padding:8px 8px 8px 18px;font-size:clamp(18px,1.8vw,26px);font-weight:700;display:flex;gap:8px;align-items:center}
+.chip button{min-height:32px;padding:0 10px;background:#ffffff14;font-size:15px}
+@media(max-width:800px){#lobby .wrap{grid-template-columns:1fr}}
+/* board */
+#board{height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:14px max(2vw,10px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:clamp(24px,3vw,40px)}.pick{color:var(--gold);font-weight:700;font-size:clamp(16px,1.6vw,24px)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px);background:#0a1f17;padding:clamp(8px,1.2vw,18px);border-radius:16px;box-shadow:inset 0 2px 14px #000b}
+.cat{text-align:center;display:flex;flex-direction:column;justify-content:center;padding:4px 2px;min-height:clamp(56px,10vh,110px)}
+.cat b{font-family:Fraunces,serif;font-size:clamp(15px,2vw,30px);line-height:1.05}.cat small{color:var(--mute);font-size:clamp(13px,1vw,17px)}
+.tile{background:linear-gradient(#f8f1de,#e7d9b6);color:var(--cardink);font-family:Fraunces,serif;font-weight:800;font-size:clamp(26px,5vw,72px);border-radius:8px;box-shadow:0 3px 0 #b5a276,0 8px 16px #0009}
+.tile.used{background:#ffffff08;color:transparent;box-shadow:none}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.team{background:var(--bg2);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;border:3px solid transparent}
+.team.up{border-color:var(--gold)}.team .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .s{font-family:Fraunces,serif;font-weight:800;font-size:clamp(24px,2.6vw,40px);grid-row:span 2;grid-column:2}
+.adj{display:flex;gap:6px}.adj button{min-height:30px;padding:0 12px;background:#ffffff14;font-size:15px}
+/* question */
+#qv{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:clamp(12px,2vh,24px)}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font-weight:700;font-size:clamp(18px,2vw,28px)}
+.qtext{font-family:Fraunces,serif;font-weight:600;font-size:clamp(28px,4vw,58px);line-height:1.15;text-wrap:balance;max-width:1400px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.5vw,20px);align-content:start}
+.opt{background:var(--bg2);border-radius:14px;padding:clamp(12px,1.6vw,22px);display:flex;gap:18px;align-items:center;font-size:clamp(20px,2.3vw,34px);line-height:1.2;border:3px solid transparent;transition:opacity .35s}
+.opt .L{font-family:Fraunces,serif;font-weight:800;color:var(--gold);flex:none}.opt .c{margin-left:auto;font-size:.7em;color:var(--mute);white-space:nowrap}
+.done .opt{opacity:.3}.done .opt.right{opacity:1;border-color:var(--gold);background:#2b6146}
+.clock{display:flex;align-items:center;gap:18px}.clock b{font-family:Fraunces,serif;font-size:clamp(40px,5vw,72px);min-width:2.2ch}
+.bar{flex:1;height:16px;background:#ffffff14;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
+.note{font-size:clamp(17px,1.7vw,25px);max-width:80ch;margin:0;padding-left:16px;border-left:4px solid var(--gold)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.res div{background:var(--bg2);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-size:clamp(17px,1.6vw,24px)}
+.res .y{background:#2b6146}.res .w{background:#ffffff0c;color:var(--mute)}
+.ans span{background:#ffffff10;color:var(--mute);border-radius:30px;padding:6px 14px;font-weight:700}.ans span.in{background:var(--ok);color:#fff}
+/* standings */
+#standv .wrap{max-width:1000px;text-align:center}#standv h1{font-size:clamp(40px,6vw,80px);margin-bottom:24px}
+.lb{display:grid;gap:10px;text-align:left;margin-bottom:28px}
+.lb div{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg2);padding:12px 20px;border-radius:12px;font-size:clamp(20px,2.4vw,34px)}
+.lb div:first-child{background:var(--gold);color:#22180a;font-weight:700}
+.lb i{font-style:normal;font-family:Fraunces,serif;font-weight:800}
+.wg{color:var(--mute);font-size:clamp(17px,1.7vw,24px)}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section id="lobby" class="view"><div class="wrap">
+  <div>
+    <h1>Christmas Trivia Night</h1>
+    <p class="sub" style="font-size:clamp(18px,1.8vw,26px)">One phone per team: scan the code, or go to <b class="gold" id="joinUrl"></b> and enter</p>
+    <div class="code" id="code"></div>
+    <div class="chips" id="lobbyTeams"></div>
+    <p class="sub" id="lobbyCount">No teams yet.</p>
+    <div class="row"><button class="btn" id="startBtn" disabled>Start the game</button><button class="ghost" id="resetBtn">New game (clears scores)</button><span class="sub" id="conn">Connecting…</span></div>
+  </div>
+  <div class="qr" id="qr"></div>
+</div></section>
+
+<section id="board" class="view hide">
+  <div class="top"><h2 id="roundTitle"></h2><span class="pick" id="pickLine"></span><div class="row"><button class="ghost" id="lobbyBtn">Join screen</button><button class="btn" id="nextBtn"></button></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="scores" id="scores"></div>
+</section>
+
+<section id="qv" class="view hide">
+  <div class="qhead"><span id="qCat"></span><span id="qVal"></span></div>
+  <div class="qtext" id="qText"></div>
+  <div class="opts" id="qOpts"></div>
+  <div id="liveBox">
+    <div class="clock" id="clock"><b id="secs"></b><div class="bar"><i id="bar"></i></div></div>
+    <div class="row ans" id="ans" style="margin-top:14px"></div>
+  </div>
+  <div id="doneBox" class="hide" style="display:grid;gap:16px"><p class="note" id="qNote"></p><div class="res" id="res"></div></div>
+  <div class="row" id="ctrl"></div>
+</section>
+
+<section id="standv" class="view hide"><div class="wrap">
+  <p class="sub" id="sKicker" style="font-size:22px;margin:0 0 6px"></p>
+  <h1 id="sTitle"></h1>
+  <div class="lb" id="lb"></div>
+  <p class="wg hide" id="wgLine"></p>
+  <div class="row" style="justify-content:center" id="sCtrl"></div>
+</div></section>
+
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script src="cfg.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='xmasLive.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({code:Array.from({length:4},()=>'BCDFGHJKLMNPQRSTVWXZ'[Math.random()*20|0]).join(''),teams:{},order:[],round:0,used:{},pick:0,phase:'lobby',wager:{},view:'lobby'});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.code)S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let Q=null,ch=null,live=false,tick=null;
+const teams=()=>S.order.map(p=>({pid:p,...S.teams[p]}));
+const ranked=()=>teams().sort((a,b)=>b.score-a.score);
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id))}
+
+/* ---------- realtime ---------- */
+function connect(){if(ch)ch.unsubscribe();ch=chan(S.code);
+  ch.on('broadcast',{event:'join'},m=>onJoin(m.payload));
+  ch.on('broadcast',{event:'hello'},()=>push());
+  ch.on('broadcast',{event:'ans'},m=>onAns(m.payload));
+  ch.on('broadcast',{event:'wager'},m=>onWager(m.payload));
+  ch.subscribe(s=>{live=s==='SUBSCRIBED';$('conn').textContent=live?'● Live':'Reconnecting…';if(live)push()})}
+function push(){if(!ch||!live)return;const st={phase:S.phase,teams:ranked().map(t=>({pid:t.pid,name:t.name,score:t.score})),finalCat:FINAL.cat,wagered:Object.keys(S.wager)};
+  if(Q&&S.phase==='question'){const mine={};for(const p in Q.ans)mine[p]=Q.ans[p].c;
+    st.q={id:Q.id,cat:Q.cat,val:Q.final?'':Q.val+' points',text:Q.q.q,opts:Q.q.o,status:Q.status,total:Q.total,endsIn:Math.max(0,Q.endsAt-Date.now()),mine,
+      correct:Q.status==='done'?Q.q.a:null,results:Q.status==='done'?Q.results:null}}
+  ch.send({type:'broadcast',event:'state',payload:st})}
+setInterval(()=>{if(S.phase==='question'&&Q&&Q.status==='live')push()},2500);
+setInterval(()=>{if(S.phase!=='question'||!Q||Q.status!=='live')push()},8000);
+
+function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
+  if(S.teams[pid])S.teams[pid].name=name;else{S.teams[pid]={name,score:0};S.order.push(pid)}
+  save();refresh();push()}
+function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
+  const left=Q.endsAt-Date.now();if(left<=0)return;Q.ans[pid]={c,left};drawAns();
+  if(S.order.every(p=>Q.ans[p]))finish();else push()}
+function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();drawStand();push()}
+
+/* ---------- lobby ---------- */
+function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
+  $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
+  const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true});
+  $('startBtn').textContent=S.phase==='lobby'?'Start the game':'Back to the game';drawLobby();show('lobby')}
+function drawLobby(){$('lobbyTeams').innerHTML=teams().map(t=>`<span class="chip">${esc(t.name)}<button data-kick="${esc(t.pid)}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('');
+  $('lobbyCount').textContent=S.order.length?`${S.order.length} team${S.order.length>1?'s':''} joined.`:'No teams yet.';$('startBtn').disabled=!S.order.length}
+function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='board')scores();else if(S.view==='stand')drawStand()}
+
+/* ---------- board ---------- */
+function scores(){$('scores').innerHTML=teams().map((t,i)=>`<div class="team${i===S.pick%Math.max(1,S.order.length)?' up':''}"><span class="n">${esc(t.name)}</span><span class="s">${t.score}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100">−</button><button data-adj="${esc(t.pid)}" data-d="100">+</button></span></div>`).join('');
+  const up=teams()[S.pick%Math.max(1,S.order.length)];$('pickLine').textContent=up?`${up.name} picks next`:''}
+function board(){S.view='board';if(S.phase!=='end')S.phase='board';save();const rd=R[S.round];let left=0,h=rd.cats.map(c=>`<div class="cat"><b>${c.t}</b><small>${c.s}</small></div>`).join('');
+  for(let qi=0;qi<3;qi++)rd.cats.forEach((c,ci)=>{const u=S.used[`${S.round}-${ci}-${qi}`];if(!u)left++;h+=`<button class="tile${u?' used':''}" data-c="${ci}" data-q="${qi}"${u?' disabled':''}>${rd.vals[qi]}</button>`});
+  $('grid').innerHTML=h;$('roundTitle').textContent=`${rd.name} · ${rd.vals[0]}–${rd.vals[2]} points`;
+  $('nextBtn').textContent=(S.round===0?'Go to Round Two':'Go to Final Wager')+(left?` (${left} left)`:'');scores();show('board');push()}
+
+/* ---------- question ---------- */
+function openQ(ci,qi){const rd=R[S.round],c=rd.cats[ci];startQ({id:`${S.round}-${ci}-${qi}`,ci,qi,cat:`${c.t} · ${c.s}`,q:c.q[qi],val:rd.vals[qi],total:rd.time*1000,final:false})}
+function startQ(o){Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
+  $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
+  $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
+  $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';
+  drawAns();ctrl([['btn',`Start ${Q.total/1000}s timer`,go],...(Q.final?[]:[['ghost','Back to board',()=>{Q=null;board()}]])]);show('qv');push()}
+function go(){Q.status='live';Q.endsAt=Date.now()+Q.total;clearInterval(tick);
+  tick=setInterval(()=>{const l=Math.max(0,Q.endsAt-Date.now());$('secs').textContent=Math.ceil(l/1000);$('bar').style.transform=`scaleX(${l/Q.total})`;$('bar').style.background=l<5000?'var(--red)':'var(--gold)';if(!l)finish()},100);
+  ctrl([['ghost','End early',finish]]);push()}
+function drawAns(){$('ans').innerHTML=`<b style="color:var(--mute)">${Object.keys(Q.ans).length} of ${S.order.length} answered</b>`+teams().map(t=>`<span class="${Q.ans[t.pid]?'in':''}">${esc(t.name)}</span>`).join('')}
+function finish(){if(!Q||Q.status==='done')return;clearInterval(tick);Q.status='done';
+  for(const t of teams()){const a=Q.ans[t.pid];let pts;
+    if(Q.final){const w=S.wager[t.pid]||0;pts=a&&a.c===Q.q.a?w:-w}
+    else if(!a)pts=null;else if(a.c!==Q.q.a)pts=0;else pts=Math.round(Q.val*(.5+.5*a.left/Q.total)/10)*10;
+    Q.results[t.pid]=pts;if(pts)S.teams[t.pid].score+=pts}
+  if(!Q.final){S.used[Q.id]=1;S.pick=(S.pick+1)%Math.max(1,S.order.length)}save();
+  $('qv').classList.add('done');$('qOpts').children[Q.q.a].classList.add('right');
+  const cnt=[0,0,0,0];Object.values(Q.ans).forEach(a=>cnt[a.c]++);[...$('qOpts').children].forEach((el,i)=>el.querySelector('.c').textContent=cnt[i]?`${cnt[i]} team${cnt[i]>1?'s':''}`:'');
+  $('liveBox').classList.add('hide');$('doneBox').classList.remove('hide');$('qNote').textContent=Q.q.n;
+  $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
+    return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
+  ctrl([['btn',Q.final?'Final standings':'Show standings',()=>Q.final?(S.phase='end',standings('end')):standings('after')]]);push()}
+function ctrl(list){$('ctrl').replaceChildren(...list.map(([c,t,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.addEventListener('click',f);return b}))}
+
+/* ---------- standings / final ---------- */
+let sMode='after';
+function standings(mode){sMode=mode;S.view='stand';if(mode!=='after')S.phase=mode==='wager'?'wager':mode==='end'?'end':'board';else S.phase='board';Q=mode==='end'?Q:null;save();
+  const rd=R[S.round],left=rd.cats.length*3-Object.keys(S.used).filter(k=>k.startsWith(S.round+'-')).length;
+  $('sKicker').textContent={after:'Standings',round:`End of ${rd.name}`,wager:'Final Wager',end:'Final scores'}[mode];
+  $('sTitle').textContent=mode==='wager'?`Category: ${FINAL.cat}`:mode==='end'?'Merry Christmas!':ranked()[0]?`${ranked()[0].name} leads`:'Standings';
+  const b=[];
+  if(mode==='after')b.push(['btn',left?'Back to the board':S.round===0?'End of Round One':'Go to Final Wager',()=>left?board():S.round===0?standings('round'):standings('wager')]);
+  if(mode==='round')b.push(['btn','Start Round Two',()=>{S.round=1;board()}]);
+  if(mode==='wager')b.push(['ghost','Back to board',board],['btn','Show the final question',()=>startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})]);
+  if(mode==='end')b.push(['ghost','Join screen',lobby]);
+  ctrl.call(null,[]);$('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
+  drawStand();show('standv');push()}
+function drawStand(){const wg=sMode==='wager';$('lb').innerHTML=ranked().map((t,i)=>`<div><i>${i+1}</i><span>${esc(t.name)}</span><b>${t.score}${wg?(S.wager[t.pid]!=null?' · wagered ✓':' · waiting'):''}</b></div>`).join('');
+  $('wgLine').classList.toggle('hide',!wg);if(wg)$('wgLine').textContent=`Teams are placing secret wagers on their phones (${Object.keys(S.wager).length} of ${S.order.length} in). No wager counts as 0.`}
+
+/* ---------- events ---------- */
+$('startBtn').addEventListener('click',()=>{S.phase==='end'?standings('end'):S.phase==='wager'?standings('wager'):board()});
+$('resetBtn').addEventListener('click',e=>{if(e.target.dataset.sure){S=fresh();save();connect();lobby();e.target.dataset.sure='';e.target.textContent='New game (clears scores)'}else{e.target.dataset.sure=1;e.target.textContent='Click again to clear everything'}});
+$('lobbyBtn').addEventListener('click',lobby);
+$('nextBtn').addEventListener('click',()=>S.round===0?standings('round'):standings('wager'));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&!b.disabled)openQ(+b.dataset.c,+b.dataset.q)});
+$('lobbyTeams').addEventListener('click',e=>{const b=e.target.closest('[data-kick]');if(!b)return;delete S.teams[b.dataset.kick];S.order=S.order.filter(p=>p!==b.dataset.kick);save();drawLobby();push()});
+$('scores').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b||!S.teams[b.dataset.adj])return;S.teams[b.dataset.adj].score+=+b.dataset.d;save();scores();push()});
+document.addEventListener('keydown',e=>{if(e.key===' '&&S.view==='q'&&Q&&Q.status==='ready'&&!e.target.matches('input')){e.preventDefault();go()}});
+
+connect();
+if(S.view==='board')board();else if(S.view==='stand')standings(S.phase==='wager'?'wager':S.phase==='end'?'end':'after');else lobby();
+}
+</script>
+</body>
+</html>
