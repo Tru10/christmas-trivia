@@ -5,19 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=18">
 <style>
-.view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
+.view{min-height:100dvh;padding:64px max(3vw,14px) clamp(14px,2.5vh,36px)}
 .wrap{max-width:1300px;margin:0 auto}
 /* lobby */
-#lobby .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
-#lobby h1{font-size:clamp(44px,6vw,84px)}
-.code{font-family:Fraunces,serif;font-weight:800;font-size:clamp(56px,8vw,120px);letter-spacing:.12em;color:var(--gold);line-height:1}
-.qr{background:#fff;padding:18px;border-radius:18px;width:clamp(240px,30vw,420px)}.qr svg{display:block;width:100%;height:auto}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#lobby{display:grid;place-items:center}
+.lob{text-align:center;display:grid;justify-items:center;gap:clamp(10px,2vh,24px);width:100%;max-width:1400px}
+.lob h1{font-size:clamp(44px,6.5vw,100px)}
+.join{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,72px);flex-wrap:wrap}
+.qr{width:clamp(210px,36vh,400px);background:#fff;padding:18px;border-radius:18px}
+.qr svg{display:block;width:100%;height:auto}
+.jtxt{text-align:left}.jtxt p{margin:0}.jtxt .sub{font-size:clamp(18px,1.8vw,26px)}
+.url{color:var(--gold);font-weight:700;font-size:clamp(22px,2.4vw,36px);margin:4px 0 10px!important}
+.code{font-family:Fraunces,serif;font-weight:800;font-size:clamp(64px,9vw,140px);letter-spacing:.12em;color:var(--gold);line-height:1;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1300px}
 .chip{background:var(--bg2);border-radius:30px;padding:8px 8px 8px 18px;font-size:clamp(18px,1.8vw,26px);font-weight:700;display:flex;gap:8px;align-items:center}
 .chip button{min-height:32px;padding:0 10px;background:#ffffff14;font-size:15px}
-@media(max-width:800px){#lobby .wrap{grid-template-columns:1fr}}
+.hint{margin:0;color:var(--gold);font-size:18px}
+.lob #lobbyCount{margin:0}
 /* board */
 #board{height:100dvh;min-height:520px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:14px max(2vw,10px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -33,24 +39,28 @@
 .team .s{font-family:Fraunces,serif;font-weight:800;font-size:clamp(24px,2.6vw,40px);grid-row:span 2;grid-column:2}
 .adj{display:flex;gap:6px}.adj button{min-height:30px;padding:0 12px;background:#ffffff14;font-size:15px}
 /* question */
-#qv{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:clamp(12px,2vh,24px)}
+#qv{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:clamp(8px,1.6vh,24px)}
 .qhead{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font-weight:700;font-size:clamp(18px,2vw,28px)}
-.qtext{font-family:Fraunces,serif;font-weight:600;font-size:clamp(28px,4vw,58px);line-height:1.15;text-wrap:balance;max-width:1400px}
+.qtext{font-family:Fraunces,serif;font-weight:600;font-size:clamp(24px,min(4vw,6.2vh),58px);line-height:1.15;text-wrap:balance;max-width:1400px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.5vw,20px);align-content:start}
-.opt{background:var(--bg2);border-radius:14px;padding:clamp(12px,1.6vw,22px);display:flex;gap:18px;align-items:center;font-size:clamp(20px,2.3vw,34px);line-height:1.2;border:3px solid transparent;transition:opacity .35s}
+.opt{background:var(--bg2);border-radius:14px;padding:clamp(8px,1.5vh,22px) clamp(12px,1.6vw,22px);display:flex;gap:18px;align-items:center;font-size:clamp(17px,min(2.3vw,3.7vh),34px);line-height:1.2;border:3px solid transparent;transition:opacity .35s}
 .opt .L{font-family:Fraunces,serif;font-weight:800;color:var(--gold);flex:none}.opt .c{margin-left:auto;font-size:.7em;color:var(--mute);white-space:nowrap}
 .done .opt{opacity:.3}.done .opt.right{opacity:1;border-color:var(--gold);background:#2b6146}
-.clock{display:flex;align-items:center;gap:18px}.clock b{font-family:Fraunces,serif;font-size:clamp(40px,5vw,72px);min-width:2.2ch}
+.clock{display:flex;align-items:center;gap:18px}.clock b{font-family:Fraunces,serif;font-size:clamp(36px,min(5vw,8vh),72px);min-width:2.2ch}
 .bar{flex:1;height:16px;background:#ffffff14;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);transform-origin:left}
-.note{font-size:clamp(17px,1.7vw,25px);max-width:80ch;margin:0;padding-left:16px;border-left:4px solid var(--gold)}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.res div{background:var(--bg2);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-size:clamp(17px,1.6vw,24px)}
+.note{font-size:clamp(15px,min(1.7vw,2.7vh),25px);max-width:80ch;margin:0;padding-left:16px;border-left:4px solid var(--gold)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.res div{background:var(--bg2);border-radius:12px;padding:clamp(5px,1vh,10px) 14px;display:flex;justify-content:space-between;gap:10px;font-size:clamp(15px,min(1.6vw,2.6vh),24px)}
+.res span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res b{white-space:nowrap;font-size:.9em}
 .res .y{background:#2b6146}.res .w{background:#ffffff0c;color:var(--mute)}
 .ans span{background:#ffffff10;color:var(--mute);border-radius:30px;padding:6px 14px;font-weight:700}.ans span.in{background:var(--ok);color:#fff}
 /* standings */
-#standv .wrap{max-width:1000px;text-align:center}#standv h1{font-size:clamp(40px,6vw,80px);margin-bottom:24px}
-.lb{position:relative;margin:0 auto 28px;text-align:left;--rh:clamp(52px,7.5vh,78px)}
-.lb .r{position:absolute;left:0;right:0;height:var(--rh);display:grid;grid-template-columns:2em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--bg2);padding:0 12px 0 20px;border-radius:12px;font-size:clamp(20px,2.4vw,32px);transition:transform .9s cubic-bezier(.25,.8,.25,1),background .5s}
+#sWrap{max-width:1000px;margin:0 auto;text-align:center}#sWrap.split{max-width:1760px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,56px);align-items:center}
+#rAnn:empty{display:none}.split #rAnn{display:grid;align-content:center;min-height:min(72vh,680px)}
+#sKicker{font-size:clamp(17px,2.6vh,24px);margin:0 0 4px}#standv h1{font-size:clamp(30px,min(6vw,7.5vh),80px);margin-bottom:clamp(10px,2vh,24px)}
+.split .ann{margin:0}.split .ann h2{font-size:clamp(48px,min(7vw,12vh),120px)}.split .ann .stats b{font-size:clamp(40px,min(5.5vw,10vh),100px)}
+.lb{position:relative;margin:0 auto clamp(12px,2.4vh,28px);text-align:left;--rh:64px}
+.lb .r{position:absolute;left:0;right:0;height:var(--rh);display:grid;grid-template-columns:2em minmax(0,1fr) auto auto auto;gap:14px;align-items:center;background:var(--bg2);padding:0 12px 0 20px;border-radius:12px;font-size:clamp(16px,calc(var(--rh)*.44),32px);transition:transform .9s cubic-bezier(.25,.8,.25,1),background .5s}
 .lb .r.first{background:var(--gold);color:#22180a;font-weight:700}
 .lb i{font-style:normal;font-family:Fraunces,serif;font-weight:800}.lb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb .sc{font-family:Fraunces,serif;font-weight:800;min-width:3ch;text-align:right}
@@ -77,16 +87,21 @@
 <button class="ghost hide" id="pauseBtn" style="position:fixed;top:10px;right:200px;z-index:6;min-height:36px;padding:4px 14px;font-size:15px;background:#0f2e23">⏸ Pause game</button>
 <div id="pauseOv" class="hide" style="position:fixed;inset:0;z-index:5;background:#06140ecc;display:grid;place-items:center;text-align:center"><div><h1 style="font-size:clamp(60px,10vw,150px)">Paused</h1><p class="sub" style="font-size:22px">Timers are frozen on the TV and every phone.</p><button class="btn" id="resumeBtn" style="font-size:24px;padding:14px 34px">▶ Resume</button></div></div>
 <button class="ghost" id="killBtn" style="position:fixed;top:10px;right:10px;z-index:5;min-height:36px;padding:4px 14px;font-size:15px;opacity:.55;background:#0f2e23">Quit to main screen</button>
-<section id="lobby" class="view"><div class="wrap">
-  <div>
-    <h1>Christmas Trivia Night</h1>
-    <p class="sub" style="font-size:clamp(18px,1.8vw,26px)">One phone per team: scan the code, or go to <b class="gold" id="joinUrl"></b> and enter</p>
-    <div class="code" id="code"></div>
-    <div class="chips" id="lobbyTeams"></div>
-    <p class="sub" id="lobbyCount">No teams yet.</p>
-    <div class="row"><button class="btn" id="startBtn" disabled>Start the game</button><button class="ghost" id="resetBtn">New game (clears scores)</button><span class="sub" id="conn">Connecting…</span></div>
+<section id="lobby" class="view"><div class="lob">
+  <h1>Christmas Trivia Night</h1>
+  <div class="join">
+    <div class="qr" id="qr"></div>
+    <div class="jtxt">
+      <p class="sub">One phone per team. Scan the code, or go to</p>
+      <p class="url" id="joinUrl"></p>
+      <p class="sub">and enter this code:</p>
+      <div class="code" id="code"></div>
+    </div>
   </div>
-  <div class="qr" id="qr"></div>
+  <div class="chips" id="lobbyTeams"></div>
+  <p class="sub" id="lobbyCount">No teams yet.</p>
+  <p class="hint hide" id="musicHint">Click anywhere on this screen to start the music</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="startBtn" disabled>Start the game</button><button class="ghost" id="resetBtn">New game (clears scores)</button><span class="sub" id="conn">Connecting…</span></div>
 </div></section>
 
 
@@ -103,21 +118,23 @@
   <div class="row" id="ctrl"></div>
 </section>
 
-<section id="standv" class="view hide"><div class="wrap">
-  <div class="timer hide" id="sTimer"><i id="sBar"></i></div>
+<section id="standv" class="view hide"><div class="wrap" id="sWrap">
   <div id="rAnn"></div>
-  <p class="sub" id="sKicker" style="font-size:22px;margin:0 0 6px"></p>
-  <h1 id="sTitle"></h1>
-  <div class="lb" id="lb"></div>
-  <p class="wg hide" id="wgLine"></p>
-  <div class="row" style="justify-content:center" id="sCtrl"></div>
+  <div class="sMain">
+    <div class="timer hide" id="sTimer"><i id="sBar"></i></div>
+    <p class="sub" id="sKicker"></p>
+    <h1 id="sTitle"></h1>
+    <div class="lb" id="lb"></div>
+    <p class="wg hide" id="wgLine"></p>
+    <div class="row" style="justify-content:center" id="sCtrl"></div>
+  </div>
 </div></section>
 
-<script src="supabase.js?v=16"></script>
-<script src="qrcode.js?v=16"></script>
-<script src="cfg.js?v=16"></script>
-<script src="data.js?v=16"></script>
-<script src="audio.js?v=16"></script>
+<script src="supabase.js?v=18"></script>
+<script src="qrcode.js?v=18"></script>
+<script src="cfg.js?v=18"></script>
+<script src="data.js?v=18"></script>
+<script src="audio.js?v=18"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -133,7 +150,7 @@ function auto(sel,secs,label,fn,bar){stopAuto();const b=document.querySelector(s
   const upd=()=>{const l=Math.max(0,end-Date.now());b.textContent=`${label} (${Math.ceil(l/1000)}s)`;if(bar){$('sBar').style.transform=`scaleX(${l/(secs*1000)})`}return l};upd();
   const hold=document.createElement('button');hold.className='ghost';hold.textContent='Hold';hold.addEventListener('click',()=>{stopAuto();b.textContent=label;hold.remove();T.classList.add('hide')});b.after(hold);
   autoI=setInterval(()=>{const n=Date.now();if(paused)end+=n-last;last=n;if(upd()<=0){stopAuto();T.classList.add('hide');fn()}},100)}
-function show(id){stopAuto();$('sTimer').classList.add('hide');$('rAnn').innerHTML='';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id));$('killBtn').classList.toggle('hide',id==='lobby');$('pauseBtn').classList.toggle('hide',id==='lobby');$('killBtn').textContent='Quit to main screen';delete $('killBtn').dataset.sure}
+function show(id){stopAuto();if(id!=='lobby'&&AU.current()==='lobby')AU.music(false);$('sTimer').classList.add('hide');$('rAnn').innerHTML='';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hide',v.id!==id));$('killBtn').classList.toggle('hide',id==='lobby');$('pauseBtn').classList.toggle('hide',id==='lobby');$('killBtn').textContent='Quit to main screen';delete $('killBtn').dataset.sure}
 
 /* ---------- realtime ---------- */
 function connect(){if(ch)ch.unsubscribe();ch=chan(S.code);
@@ -152,7 +169,7 @@ setInterval(()=>{if(S.phase==='question'&&Q&&Q.status==='live')push()},2500);
 setInterval(()=>{if(S.phase!=='question'||!Q||Q.status!=='live')push()},8000);
 
 function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
-  if(S.teams[pid])S.teams[pid].name=name;else{S.teams[pid]={name,score:0};S.order.push(pid)}
+  if(S.teams[pid])S.teams[pid].name=name;else{S.teams[pid]={name,score:0};S.order.push(pid);AU.sfx('join')}
   save();refresh();push()}
 function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
   const left=remain();if(left<=0)return;if(!Q.ans[pid])AU.sfx('blip');Q.ans[pid]={c,left};drawAns();
@@ -165,7 +182,7 @@ if(S.idx==null)S.idx=0;
 const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=15;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
-  const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true});
+  {const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})}AU.music('lobby');$('musicHint').classList.toggle('hide',AU.running()||!AU.on);
   $('startBtn').textContent=S.phase==='lobby'?'Start the game':'Back to the game';drawLobby();show('lobby')}
 function drawLobby(){$('lobbyTeams').innerHTML=teams().map(t=>`<span class="chip">${esc(t.name)}<button data-kick="${esc(t.pid)}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join('');
   $('lobbyCount').textContent=S.order.length?`${S.order.length} team${S.order.length>1?'s':''} joined.`:'No teams yet.';$('startBtn').disabled=!S.order.length}
@@ -215,7 +232,7 @@ function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager
   const b=mode==='after'?[['btn',nx?(newRound?`Start Round ${S.idx/PER+1}`:'Next question'):'Go to the Final Wager',()=>nx?openNext():standings('wager')]]
     :mode==='wager'?[['btn','Show the final question',startFinal]]:[['ghost','Join screen',lobby]];
   $('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
-  show('standv');
+  $('sWrap').classList.toggle('split',!!newRound);show('standv');
   if(mode==='after'&&nx&&!newRound)auto('#sCtrl .btn',10,'Next question',openNext,1);
   const q=Q;Q=null;
   if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();
@@ -225,7 +242,8 @@ function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager
   push()}
 const row=p=>$('lb').querySelector(`[data-p="${CSS.escape(p)}"]`);
 function rowsHTML(list,sc){return list.map(t=>`<div class="r" data-p="${esc(t.pid)}"><i></i><span class="n">${esc(t.name)}</span><span class="d"></span><span class="sc">${sc(t)}</span><span class="adj"><button data-adj="${esc(t.pid)}" data-d="-100" aria-label="Take 100">−</button><button data-adj="${esc(t.pid)}" data-d="100" aria-label="Give 100">+</button></span></div>`).join('')}
-function place(order){const f=$('lb').querySelector('.r'),h=f?f.offsetHeight+10:80;$('lb').style.height=Math.max(0,order.length*h-10)+'px';
+function fitRows(n){const top=$('lb').getBoundingClientRect().top+window.scrollY,avail=window.innerHeight-top-(sMode==='wager'?160:96);$('lb').style.setProperty('--rh',Math.max(34,Math.min(76,Math.floor(avail/Math.max(1,n))-8))+'px')}
+function place(order){fitRows(order.length);const f=$('lb').querySelector('.r'),h=f?f.offsetHeight+8:72;$('lb').style.height=Math.max(0,order.length*h-8)+'px';
   order.forEach((p,i)=>{const el=row(p);if(!el)return;el.style.transform=`translateY(${i*h}px)`;el.querySelector('i').textContent=i+1;el.classList.toggle('first',i===0)})}
 function staticStand(){animT.forEach(clearTimeout);const r=ranked();$('lb').innerHTML=rowsHTML(r,t=>t.score);place(r.map(t=>t.pid));
   if(sMode==='wager')r.forEach(t=>{const d=row(t.pid).querySelector('.d');d.textContent=S.wager[t.pid]!=null?'wagered ✓':'waiting…';d.classList.add('on')});
@@ -243,7 +261,7 @@ function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').clas
 function resume(){S.phase==='lobby'?standings('after'):S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}
 $('startBtn').addEventListener('click',resume);
 const sndLbl=()=>$('soundBtn').textContent=AU.on?'🔊 Sound on':'🔇 Sound off';sndLbl();$('soundBtn').addEventListener('click',()=>{AU.toggle();sndLbl();if(AU.on&&Q&&Q.status==='live'&&!paused)AU.music(true)});
-document.addEventListener('pointerdown',()=>AU.init(),true);
+document.addEventListener('pointerdown',()=>{AU.init();setTimeout(()=>$('musicHint').classList.add('hide'),300)},true);
 $('pauseBtn').addEventListener('click',()=>setPause(!paused));$('resumeBtn').addEventListener('click',()=>setPause(false));
 $('killBtn').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again: end game and reset scores';b.style.opacity=1;setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Quit to main screen';b.style.opacity=''}},4000);return}
   setPause(false);AU.music(false);lastQ=null;clearInterval(tick);animT.forEach(clearTimeout);Q=null;S.order.forEach(p=>S.teams[p].score=0);S.idx=0;S.wager={};S.phase='lobby';b.style.opacity='';save();lobby();push()});
