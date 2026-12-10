@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <style>
 .view{min-height:100dvh;padding:64px max(3vw,14px) clamp(14px,2.5vh,36px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -135,11 +135,11 @@
   </div>
 </div></section>
 
-<script src="supabase.js?v=25"></script>
-<script src="qrcode.js?v=25"></script>
-<script src="cfg.js?v=25"></script>
-<script src="data.js?v=25"></script>
-<script src="audio.js?v=25"></script>
+<script src="supabase.js?v=26"></script>
+<script src="qrcode.js?v=26"></script>
+<script src="cfg.js?v=26"></script>
+<script src="data.js?v=26"></script>
+<script src="audio.js?v=26"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -178,13 +178,13 @@ function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
   save();refresh();push()}
 function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<5))return;
   const left=remain();if(left<=0)return;if(!Q.ans[pid])AU.sfx('blip');Q.ans[pid]={c,left};drawAns();
-  if(S.order.every(p=>Q.ans[p])&&remain()>5000){if(Q.hard)Q.frozen=5000;else Q.endsAt=Math.max(Date.now(),Q.pausedUntil||0)+5000}push()}
+  if(S.order.every(p=>Q.ans[p])){finish();return}push()}
 function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
 
 /* ---------- lobby ---------- */
 const SEQ=window.QS;
 if(S.idx==null)S.idx=0;
-const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=18;
+const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=10;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
   {const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})}AU.music('lobby');$('musicHint').classList.toggle('hide',AU.running()||!AU.on);
@@ -225,7 +225,7 @@ function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);AU.music(f
   $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
     return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
   {const mine={};for(const p in Q.ans)mine[p]=Q.ans[p].c;lastQ={id:Q.id,cat:Q.cat,val:Q.final?'':Q.val+' points',text:Q.q.q,opts:Q.q.o,status:'done',total:Q.total,endsIn:0,mine,correct:Q.q.a,results:{...Q.results}}}
-  const fin=Q.final,lab=fin?'Show final scores':'Show scores',nx=()=>standings(fin?'end':'after');ctrl([['btn',lab,nx]]);auto('#ctrl .btn',6,lab,nx);push()}
+  const fin=Q.final,lab=fin?'Show final scores':'Show scores',nx=()=>standings(fin?'end':'after');ctrl([['btn',lab,nx]]);auto('#ctrl .btn',5,lab,nx);push()}
 function ctrl(list){$('ctrl').replaceChildren(...list.map(([c,t,f])=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.addEventListener('click',f);return b}))}
 
 /* ---------- standings ---------- */
@@ -238,7 +238,7 @@ function standings(mode){sMode=mode;S.view='stand';S.phase=mode==='wager'?'wager
     :mode==='wager'?[['btn','Show the final question',startFinal]]:[['ghost','Join screen',lobby]];
   $('sCtrl').replaceChildren(...b.map(([c,t,f])=>{const x=document.createElement('button');x.className=c;x.textContent=t;x.addEventListener('click',f);return x}));
   $('sWrap').classList.toggle('split',!!newRound);show('standv');
-  if(mode==='after'&&nx&&!newRound)auto('#sCtrl .btn',10,'Next question',openNext,1);
+  if(mode==='after'&&nx&&!newRound)auto('#sCtrl .btn',7,'Next question',openNext,1);
   const q=Q;Q=null;
   if(q&&q.prev&&mode!=='wager')animate(q.prev,q.results);else staticStand();
   if(newRound){const k=S.idx/PER,Rn=ROUNDS[k],mult=['','Double','Triple'][k];
