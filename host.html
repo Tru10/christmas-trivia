@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=24">
 <style>
 .view{min-height:100dvh;padding:64px max(3vw,14px) clamp(14px,2.5vh,36px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -64,6 +64,8 @@
 .lb .r.first{background:var(--gold);color:#22180a;font-weight:700}
 .lb i{font-style:normal;font-family:Fraunces,serif;font-weight:800}.lb .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb .sc{font-family:Fraunces,serif;font-weight:800;min-width:3ch;text-align:right}
+.lb .r.newlead{animation:lead 1s ease-in-out 3;z-index:2}
+@keyframes lead{0%,100%{box-shadow:0 0 0 0 #d9ae4500}50%{box-shadow:0 0 0 6px #fff6,0 0 50px 10px #d9ae45cc}}
 .lb .d{font-size:.7em;font-weight:700;color:#8fd3a8;opacity:0;transition:opacity .4s;white-space:nowrap}.lb .d.on{opacity:1}.lb .first .d{color:#1d5a35}.lb .d.neg{color:#f19aa8}
 .lb .adj{display:flex;gap:4px}.lb .adj button{min-height:30px;padding:0 10px;background:#ffffff14;font-size:14px;opacity:.5}
 .wg{color:var(--mute);font-size:clamp(17px,1.7vw,24px)}
@@ -130,11 +132,11 @@
   </div>
 </div></section>
 
-<script src="supabase.js?v=21"></script>
-<script src="qrcode.js?v=21"></script>
-<script src="cfg.js?v=21"></script>
-<script src="data.js?v=21"></script>
-<script src="audio.js?v=21"></script>
+<script src="supabase.js?v=24"></script>
+<script src="qrcode.js?v=24"></script>
+<script src="cfg.js?v=24"></script>
+<script src="data.js?v=24"></script>
+<script src="audio.js?v=24"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -171,7 +173,7 @@ setInterval(()=>{if(S.phase!=='question'||!Q||Q.status!=='live')push()},8000);
 function onJoin({pid,name}){if(!pid||!name)return;name=String(name).slice(0,24);
   if(S.teams[pid])S.teams[pid].name=name;else{S.teams[pid]={name,score:0};S.order.push(pid);AU.sfx('join')}
   save();refresh();push()}
-function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<4))return;
+function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!(c>=0&&c<5))return;
   const left=remain();if(left<=0)return;if(!Q.ans[pid])AU.sfx('blip');Q.ans[pid]={c,left};drawAns();
   if(S.order.every(p=>Q.ans[p])&&remain()>5000){if(Q.hard)Q.frozen=5000;else Q.endsAt=Math.max(Date.now(),Q.pausedUntil||0)+5000}push()}
 function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
@@ -194,7 +196,7 @@ function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const r
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){lastQ=null;Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
   $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
-  $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
+  $('qOpts').innerHTML=Q.q.o.map((o,i)=>`<div class="opt"><span class="L">${'ABCDE'[i]}</span><span>${esc(o)}</span><span class="c"></span></div>`).join('');
   $('qv').classList.remove('done');$('doneBox').classList.add('hide');$('liveBox').classList.remove('hide');$('secs').textContent=Q.total/1000;$('bar').style.transform='scaleX(1)';$('bar').style.background='var(--gold)';
   drawAns();show('qv');AU.sfx('start');go()}
 const remain=()=>Q.hard?Q.frozen:Math.max(0,Q.endsAt-Math.max(Date.now(),Q.pausedUntil||0));
@@ -215,7 +217,7 @@ function finish(){if(!Q||Q.status!=='live')return;clearInterval(tick);AU.music(f
     Q.results[t.pid]=pts;if(pts)S.teams[t.pid].score+=pts}
   if(!Q.final)S.idx++;save();
   $('qv').classList.add('done');$('qOpts').children[Q.q.a].classList.add('right');
-  const cnt=[0,0,0,0];Object.values(Q.ans).forEach(a=>cnt[a.c]++);[...$('qOpts').children].forEach((el,i)=>el.querySelector('.c').textContent=cnt[i]?`${cnt[i]} team${cnt[i]>1?'s':''}`:'');
+  const cnt=[0,0,0,0,0];Object.values(Q.ans).forEach(a=>cnt[a.c]++);[...$('qOpts').children].forEach((el,i)=>el.querySelector('.c').textContent=cnt[i]?`${cnt[i]} team${cnt[i]>1?'s':''}`:'');
   $('liveBox').classList.add('hide');$('doneBox').classList.remove('hide');$('qNote').textContent=Q.q.n;
   $('res').innerHTML=teams().sort((a,b)=>(Q.results[b.pid]??-1e9)-(Q.results[a.pid]??-1e9)).map(t=>{const p=Q.results[t.pid];
     return `<div class="${p>0?'y':p==null?'w':''}"><span>${esc(t.name)}</span><b>${p==null?'no answer':p>0?'+'+p:p<0?p:'0'}</b></div>`}).join('');
@@ -255,7 +257,8 @@ function animate(prev,res){animT.forEach(clearTimeout);animT=[];$('wgLine').clas
   rs.forEach(e=>e.style.transition='none');place(before.map(t=>t.pid));void $('lb').offsetHeight;rs.forEach(e=>e.style.transition='');
   animT.push(setTimeout(()=>ts.forEach(t=>{const el=row(t.pid);if(!el)return;const p=res[t.pid],d=el.querySelector('.d');
     if(t===ts[0])AU.sfx('count');d.textContent=p==null?'no answer':p>0?`+${p}`:p<0?`${p}`:'+0';d.classList.toggle('neg',p<0);d.classList.add('on');countUp(el.querySelector('.sc'),prev[t.pid]??0,t.score)}),900));
-  animT.push(setTimeout(()=>{const nw=ranked().map(t=>t.pid);place(nw);if(nw.join()!==before.map(t=>t.pid).join())AU.sfx('whoosh')},2300));if(sMode==='end')animT.push(setTimeout(()=>AU.sfx('fanfare'),3400))}
+  animT.push(setTimeout(()=>{const nw=ranked().map(t=>t.pid);place(nw);if(nw.join()!==before.map(t=>t.pid).join())AU.sfx('whoosh');
+    const L=nw[0];if(before.length>1&&L!==before[0].pid&&S.teams[L].score>(S.teams[before[0].pid]||{score:0}).score)animT.push(setTimeout(()=>{const el=row(L);if(!el)return;el.classList.add('newlead');const d=el.querySelector('.d');d.textContent='★ New leader!';d.classList.remove('neg');d.classList.add('on');AU.sfx('lead')},950))},2300));if(sMode==='end')animT.push(setTimeout(()=>AU.sfx('fanfare'),3400))}
 
 /* ---------- events ---------- */
 function resume(){S.phase==='lobby'?standings('after'):S.phase==='wager'?standings('wager'):S.phase==='end'?standings('end'):standings('after')}

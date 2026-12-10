@@ -30,7 +30,8 @@ function play(name){if(!ctx||!on)return;if(timer&&cur===name)return;stopNow();co
     ptr++;if(ptr>=sg.EV.length){ptr=0;loop0+=sg.LEN*BEAT}}},50)}
 function stopNow(){clearInterval(timer);timer=null;cur=null}
 function stop(){stopNow();if(ctx)mus.gain.setTargetAtTime(0,ctx.currentTime,.08)}
-const S={join:t=>{for(let i=0;i<7;i++)noise(t+i*.045,.07,fx,.14,7000);bell(t+.05,84,.5,fx,.6);bell(t+.17,91,.9,fx,.6)},
+const S={lead:t=>{[72,76,79,84,88,91].forEach((m,i)=>bell(t+i*.06,m,1,fx,.55));[79,84,88].forEach(m=>tone(t+.42,m,1.4,fx,'sawtooth',.07));for(let i=0;i<14;i++)noise(t+.4+i*.07,.09,fx,.11,8000)},
+  join:t=>{for(let i=0;i<7;i++)noise(t+i*.045,.07,fx,.14,7000);bell(t+.05,84,.5,fx,.6);bell(t+.17,91,.9,fx,.6)},
   start:t=>[79,83,86,91].forEach((m,i)=>bell(t+i*.07,m,.9,fx,.7)),
   blip:t=>bell(t,88,.25,fx,.45),
   tick:t=>{tone(t,96,.05,fx,'square',.12);noise(t,.04,fx,.15,3000)},
