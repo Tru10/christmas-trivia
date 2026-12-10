@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
 .view{min-height:100dvh;padding:clamp(16px,2.5vw,40px) max(3vw,14px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -113,11 +113,11 @@
   <div class="row" style="justify-content:center" id="sCtrl"></div>
 </div></section>
 
-<script src="supabase.js?v=15"></script>
-<script src="qrcode.js?v=15"></script>
-<script src="cfg.js?v=15"></script>
-<script src="data.js?v=15"></script>
-<script src="audio.js?v=15"></script>
+<script src="supabase.js?v=16"></script>
+<script src="qrcode.js?v=16"></script>
+<script src="cfg.js?v=16"></script>
+<script src="data.js?v=16"></script>
+<script src="audio.js?v=16"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -160,9 +160,9 @@ function onAns({pid,id,c}){if(!Q||Q.status!=='live'||id!==Q.id||!S.teams[pid]||!
 function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[pid]=Math.min(Math.max(0,S.teams[pid].score),Math.max(0,Math.round(+amt||0)));save();refresh();push()}
 
 /* ---------- lobby ---------- */
-const SEQ=[];R.forEach((rd,r)=>{for(let qi=0;qi<3;qi++)rd.cats.forEach((c,ci)=>SEQ.push({r,ci,qi}))});
+const SEQ=window.QS;
 if(S.idx==null)S.idx=0;
-const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=10;
+const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=15;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
   const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true});
@@ -172,8 +172,8 @@ function drawLobby(){$('lobbyTeams').innerHTML=teams().map(t=>`<span class="chip
 function refresh(){if(S.view==='lobby')drawLobby();else if(S.view==='stand'&&sMode==='wager')staticStand();else if(S.view==='q'&&Q)drawAns()}
 
 /* ---------- question ---------- */
-function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const c=R[it.r].cats[it.ci],rr=Math.floor(S.idx/PER);
-  startQ({id:`${it.r}-${it.ci}-${it.qi}`,num:S.idx+1,cat:`Round ${rr+1}, Question ${S.idx%PER+1}`,q:c.q[it.qi],val:ROUNDS[rr].pts,total:ROUNDS[rr].time*1000,final:false})}
+function openNext(){const it=SEQ[S.idx];if(!it)return standings('wager');const rr=Math.floor(S.idx/PER);
+  startQ({id:'q'+S.idx,num:S.idx+1,cat:`Round ${rr+1}, Question ${S.idx%PER+1}`,q:it,val:ROUNDS[rr].pts,total:ROUNDS[rr].time*1000,final:false})}
 function startFinal(){startQ({id:'final',cat:`Final Wager · ${FINAL.cat}`,q:FINAL,val:0,total:45000,final:true})}
 function startQ(o){lastQ=null;Q={...o,status:'ready',ans:{},results:{},endsAt:0};S.phase='question';S.view='q';save();
   $('qCat').textContent=Q.cat;$('qVal').textContent=Q.final?'Final Wager':`${Q.val} points · faster = more`;$('qText').textContent=Q.q.q;
