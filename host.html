@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Trivia · Host</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <style>
 .view{min-height:100dvh;padding:64px max(3vw,14px) clamp(14px,2.5vh,36px)}
 .wrap{max-width:1300px;margin:0 auto}
@@ -130,11 +130,11 @@
   </div>
 </div></section>
 
-<script src="supabase.js?v=20"></script>
-<script src="qrcode.js?v=20"></script>
-<script src="cfg.js?v=20"></script>
-<script src="data.js?v=20"></script>
-<script src="audio.js?v=20"></script>
+<script src="supabase.js?v=21"></script>
+<script src="qrcode.js?v=21"></script>
+<script src="cfg.js?v=21"></script>
+<script src="data.js?v=21"></script>
+<script src="audio.js?v=21"></script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='xmasLive.v1';
@@ -179,7 +179,7 @@ function onWager({pid,amt}){if(S.phase!=='wager'||!S.teams[pid])return;S.wager[p
 /* ---------- lobby ---------- */
 const SEQ=window.QS;
 if(S.idx==null)S.idx=0;
-const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=15;
+const ROUNDS=[{pts:100,time:30},{pts:200,time:25},{pts:300,time:20}],PER=18;
 function lobby(){S.view='lobby';save();const url=new URL('./',location.href).href;
   $('joinUrl').textContent=url.replace(/^https?:\/\//,'');$('code').textContent=S.code;
   {const qr=qrcode(0,'M');qr.addData(url+'?g='+S.code);qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:8,margin:0,scalable:true})}AU.music('lobby');$('musicHint').classList.toggle('hide',AU.running()||!AU.on);
